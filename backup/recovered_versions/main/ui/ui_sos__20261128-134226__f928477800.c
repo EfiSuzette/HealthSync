@@ -1,0 +1,249 @@
+#include "ui_sos.h"
+
+#include "esp_log.h"
+#include "sos_manager.h"
+#include "ui_components.h"
+
+static const char *TAG = "UI_SOS";
+
+static lv_obj_t *lbl_status = NULL;
+static lv_obj_t *lbl_subtext = NULL;
+static lv_obj_t *btn_primary = NULL;
+static lv_obj_t *lbl_primary = NULL;
+static lv_obj_t *btn_secondary = NULL;
+static lv_obj_t *lbl_secondary = NULL;
+
+static ui_action_cb_t refresh_ui = NULL;
+static ui_action_cb_t return_from_sos = NULL;
+
+static void sos_primary_button_cb(lv_event_t *event)
+{
+    if (lv_event_get_code(event) != LV_EVENT_CLICKED) {
+        return;
+    }
+
+    sos_state_t state = sos_get_state();
+    esp_err_t err = ESP_OK;
+
+    if (state == SOS_STATE_IDLE) {
+        err = sos_request_manual_activation();
+    } else if (state == SOS_STATE_MANUAL_CONFIRM_PENDING) {
+        err = sos_confirm_manual_activation();
+    } else if (state == SOS_STATE_FALL_CONFIRMATION_PENDING) {
+        err = sos_confirm_fall_activation();
+    } else if (state == SOS_STATE_ACTIVE_LOCAL) {
+        err = sos_request_cancel();
+
+        if (err == ESP_OK && return_from_sos != NULL) {
+            return_from_sos();
+        }
+    }
+
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "SOS primary action failed: %s", esp_err_to_name(err));
+    }
+
+    if (refresh_ui != NULL) {
+        refresh_ui();
+    }
+}
+
+static void sos_secondary_button_cb(lv_event_t *event)
+{
+    if (lv_event_get_code(event) != LV_EVENT_CLICKED) {
+        return;
+    }
+
+    esp_err_t err = sos_request_cancel();
+
+    if (err == ESP_OK) {
+        if (return_from_sos != NULL) {
+            return_from_sos();
+        }
+    } else {
+        ESP_LOGE(TAG, "SOS cancel action failed: %s", esp_err_to_name(err));
+    }
+
+    if (refresh_ui != NULL) {
+        refresh_ui();
+    }
+}
+
+lv_obj_t *ui_sos_create(
+    ui_event_cb_t gesture_back_callback,
+    ui_action_cb_t refresh_callback,
+    ui_action_cb_t return_callback)
+{
+    refresh_ui = refresh_callback;
+    return_from_sos = return_callback;
+
+    lv_obj_t *screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(screen, lv_color_black(), LV_PART_MAIN);
+
+    if (gesture_back_callback != NULL) {
+        lv_obj_add_event_cb(
+            screen, gesture_back_callback, LV_EVENT_GESTURE, NULL);
+    }
+
+    ui_components_create_header_bar(screen, "EMERGENCY SOS");
+
+    lv_obj_t *card = lv_obj_create(screen);
+    lv_obj_set_size(card, 344, 360);
+    lv_obj_align(card, LV_ALIGN_TOP_MID, 0, 68);
+    ui_components_apply_card_style(card);
+    lv_obj_clear_flag(card, LV_OBJ_FLAG_SCROLLABLE);
+
+    lbl_status = lv_label_create(card);
+    lv_obj_set_width(lbl_status, 300);
+    lv_label_set_text(lbl_status, "SYSTEM READY");
+    lv_obj_set_style_text_color(
+        lbl_status, lv_color_white(), LV_PART_MAIN);
+    lv_obj_set_style_text_align(
+        lbl_status, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
+    lv_obj_align(lbl_status, LV_ALIGN_TOP_MID, 0, 15);
+
+    lbl_subtext = lv_label_create(card);
+    lv_obj_set_width(lbl_subtext, 300);
+    lv_label_set_long_mode(lbl_subtext, LV_LABEL_LONG_WRAP);
+    lv_label_set_text(
+        lbl_subtext, "Press TRIGGER SOS to open manual confirmation.");
+    lv_obj_set_style_text_color(
+        lbl_subtext, lv_color_hex(0x888899), LV_PART_MAIN);
+    lv_obj_set_style_text_align(
+        lbl_subtext, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
+    lv_obj_align(lbl_subtext, LV_ALIGN_TOP_MID, 0, 55);
+
+    btn_primary = lv_btn_create(card);
+    lv_obj_set_size(btn_primary, 280, 64);
+    lv_obj_align(btn_primary, LV_ALIGN_TOP_MID, 0, 140);
+    lv_obj_set_style_bg_color(
+        btn_primary, lv_color_hex(0x901A1E), LV_PART_MAIN);
+    lv_obj_set_style_radius(btn_primary, 16, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(btn_primary, 0, LV_PART_MAIN);
+    lv_obj_add_event_cb(
+        btn_primary, sos_primary_button_cb, LV_EVENT_CLICKED, NULL);
+
+    lbl_primary = lv_label_create(btn_primary);
+    lv_label_set_text(lbl_primary, "TRIGGER SOS");
+    lv_obj_set_style_text_color(
+        lbl_primary, lv_color_white(), LV_PART_MAIN);
+    lv_obj_center(lbl_primary);
+
+    btn_secondary = lv_btn_create(card);
+    lv_obj_set_size(btn_secondary, 280, 56);
+    lv_obj_align(btn_secondary, LV_ALIGN_TOP_MID, 0, 220);
+    lv_obj_set_style_bg_color(
+        btn_secondary, lv_color_hex(0x30D158), LV_PART_MAIN);
+    lv_obj_set_style_radius(btn_secondary, 16, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(btn_secondary, 0, LV_PART_MAIN);
+    lv_obj_add_event_cb(
+        btn_secondary, sos_secondary_button_cb, LV_EVENT_CLICKED, NULL);
+
+    lbl_secondary = lv_label_create(btn_secondary);
+    lv_label_set_text(lbl_secondary, "CANCEL");
+    lv_obj_set_style_text_color(
+        lbl_secondary, lv_color_white(), LV_PART_MAIN);
+    lv_obj_center(lbl_secondary);
+
+    return screen;
+}
+
+void ui_sos_render(bool initialized, sos_state_t state)
+{
+    if (lbl_status == NULL || lbl_subtext == NULL ||
+        btn_primary == NULL || lbl_primary == NULL ||
+        btn_secondary == NULL || lbl_secondary == NULL) {
+        return;
+    }
+
+    if (!initialized) {
+        lv_label_set_text(lbl_status, "SOS DISABLED");
+        lv_obj_set_style_text_color(
+            lbl_status, lv_color_hex(0x888899), LV_PART_MAIN);
+        lv_label_set_text(lbl_subtext, "Failed to initialize SOS task.");
+        lv_obj_add_flag(btn_primary, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_add_flag(btn_secondary, LV_OBJ_FLAG_HIDDEN);
+        return;
+    }
+
+    switch (state) {
+        case SOS_STATE_IDLE:
+            lv_label_set_text(lbl_status, "SYSTEM READY");
+            lv_obj_set_style_text_color(
+                lbl_status, lv_color_white(), LV_PART_MAIN);
+            lv_label_set_text(
+                lbl_subtext,
+                "Press TRIGGER SOS to open manual confirmation.");
+            lv_label_set_text(lbl_primary, "TRIGGER SOS");
+            lv_obj_set_style_bg_color(
+                btn_primary, lv_color_hex(0x901A1E), LV_PART_MAIN);
+            lv_obj_clear_flag(btn_primary, LV_OBJ_FLAG_HIDDEN);
+            lv_obj_add_flag(btn_secondary, LV_OBJ_FLAG_HIDDEN);
+            break;
+
+        case SOS_STATE_MANUAL_CONFIRM_PENDING:
+            lv_label_set_text(lbl_status, "CONFIRM SOS?");
+            lv_obj_set_style_text_color(
+                lbl_status, lv_color_hex(0xFF9500), LV_PART_MAIN);
+            lv_label_set_text(
+                lbl_subtext,
+                "Tap CONFIRM SEND to activate local SOS alert.");
+            lv_label_set_text(lbl_primary, "CONFIRM SEND");
+            lv_obj_set_style_bg_color(
+                btn_primary, lv_color_hex(0x901A1E), LV_PART_MAIN);
+            lv_label_set_text(lbl_secondary, "CANCEL");
+            lv_obj_set_style_bg_color(
+                btn_secondary, lv_color_hex(0x8E8E93), LV_PART_MAIN);
+            lv_obj_clear_flag(btn_primary, LV_OBJ_FLAG_HIDDEN);
+            lv_obj_clear_flag(btn_secondary, LV_OBJ_FLAG_HIDDEN);
+            break;
+
+        case SOS_STATE_FALL_SUSPECTED:
+            lv_label_set_text(lbl_status, "FALL SUSPECTED!");
+            lv_obj_set_style_text_color(
+                lbl_status, lv_color_hex(0xFF9500), LV_PART_MAIN);
+            lv_label_set_text(
+                lbl_subtext, "Evaluating recovery motion (3s)...");
+            lv_obj_add_flag(btn_primary, LV_OBJ_FLAG_HIDDEN);
+            lv_obj_add_flag(btn_secondary, LV_OBJ_FLAG_HIDDEN);
+            break;
+
+        case SOS_STATE_FALL_CONFIRMATION_PENDING: {
+            uint8_t remaining = sos_get_countdown_remaining_sec();
+            lv_label_set_text_fmt(
+                lbl_status, "FALL DETECTED! (%ds)", remaining);
+            lv_obj_set_style_text_color(
+                lbl_status, lv_color_hex(0xFF9500), LV_PART_MAIN);
+            lv_label_set_text(
+                lbl_subtext,
+                "Are you OK? Tap I'M OK or local SOS will auto-activate.");
+            lv_label_set_text(lbl_primary, "SEND SOS NOW");
+            lv_obj_set_style_bg_color(
+                btn_primary, lv_color_hex(0x901A1E), LV_PART_MAIN);
+            lv_label_set_text(lbl_secondary, "I'M OK");
+            lv_obj_set_style_bg_color(
+                btn_secondary, lv_color_hex(0x30D158), LV_PART_MAIN);
+            lv_obj_clear_flag(btn_primary, LV_OBJ_FLAG_HIDDEN);
+            lv_obj_clear_flag(btn_secondary, LV_OBJ_FLAG_HIDDEN);
+            break;
+        }
+
+        case SOS_STATE_ACTIVE_LOCAL:
+            lv_label_set_text(lbl_status, "LOCAL ALERT ACTIVE");
+            lv_obj_set_style_text_color(
+                lbl_status, lv_color_hex(0x901A1E), LV_PART_MAIN);
+            lv_label_set_text(
+                lbl_subtext,
+                "Emergency mode active on watch. Alert NOT sent externally.");
+            lv_label_set_text(lbl_primary, "RESET ALERT");
+            lv_obj_set_style_bg_color(
+                btn_primary, lv_color_hex(0xC65100), LV_PART_MAIN);
+            lv_obj_clear_flag(btn_primary, LV_OBJ_FLAG_HIDDEN);
+            lv_obj_add_flag(btn_secondary, LV_OBJ_FLAG_HIDDEN);
+            break;
+
+        case SOS_STATE_UNINITIALIZED:
+        default:
+            break;
+    }
+}

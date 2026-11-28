@@ -1,0 +1,500 @@
+#include "sensor_hub.h"
+#include "ui_manager.h"
+#include "ble_telemetry.h"
+#include "esp_log.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
+#include "step_counter.h"
+
+#include <stdatomic.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <math.h>
+#include "ppg_processor.h"
+
+static const char *TAG = "SENSOR_HUB";
+
+#define MAX30205_I2C_ADDR      		0x48
+#define MAX30205_REG_TEMP      		0x00
+#define MAX30205_REG_CONFIG         0x01
+
+#define MAX30102_I2C_ADDR      		0x57
+#define MAX30102_REG_FIFO_WR_PTR  	0x04
+#define MAX30102_REG_OVF_COUNTER  	0x05
+#define MAX30102_REG_FIFO_RD_PTR  	0x06
+#define MAX30102_REG_FIFO_DATA    	0x07
+#define MAX30102_REG_MODE_CFG     	0x09
+#define MAX30102_REG_SPO2_CFG     	0x0A
+#define MAX30102_REG_LED1_PA      	0x0C
+#define MAX30102_REG_LED2_PA      	0x0D
+
+#define QMI8658_I2C_ADDR       		0x6B
+#define QMI8658_REG_CTRL1      		0x02
+#define QMI8658_REG_CTRL2      		0x03
+#define QMI8658_REG_CTRL3      		0x04
+#define QMI8658_REG_CTRL7      		0x08
+#define QMI8658_REG_AX_L       		0x35
+
+static i2c_master_dev_handle_t g_max30205_dev = NULL;
+static i2c_master_dev_handle_t g_max30102_dev = NULL;
+static i2c_master_dev_handle_t g_qmi8658_dev  = NULL;
+
+static sensor_readings_t g_latest_readings = {0};
+// PPG screen requests sensor state; sensor_task applies the change.
+static _Atomic bool g_ppg_enabled_requested = false;
+static bool g_ppg_enabled = false;
+static _Atomic bool g_temp_enabled_requested = false;
+static _Atomic bool g_temp_snapshot_requested = false;
+static bool g_temp_enabled = true;
+
+static esp_err_t max30205_init(i2c_master_bus_handle_t bus_handle)
+{
+    i2c_device_config_t dev_config = {
+        .dev_addr_length = I2C_ADDR_BIT_LEN_7,
+        .device_address = MAX30205_I2C_ADDR,
+        .scl_speed_hz = 100000,
+    };
+
+    esp_err_t err = i2c_master_bus_add_device(
+        bus_handle, &dev_config, &g_max30205_dev);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "MAX30205 add-device failed: %s",
+                 esp_err_to_name(err));
+        return err;
+    }
+
+    uint8_t shutdown_cmd[2] = {MAX30205_REG_CONFIG, 0x01};
+    err = i2c_master_transmit(
+        g_max30205_dev, shutdown_cmd, 2, 100);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "MAX30205 shutdown write failed: %s",
+                 esp_err_to_name(err));
+        return err;
+    }
+
+    return ESP_OK;
+}
+
+static esp_err_t max30102_init(i2c_master_bus_handle_t bus_handle)
+{
+    i2c_device_config_t dev_config = {
+        .dev_addr_length = I2C_ADDR_BIT_LEN_7,
+        .device_address = MAX30102_I2C_ADDR,
+        .scl_speed_hz = 100000,
+    };
+    esp_err_t ret = i2c_master_bus_add_device(bus_handle, &dev_config, &g_max30102_dev);
+    if (ret != ESP_OK) return ret;
+
+    uint8_t reset_cmd[2] = {MAX30102_REG_MODE_CFG, 0x40};
+    i2c_master_transmit(g_max30102_dev, reset_cmd, 2, pdMS_TO_TICKS(100));
+    vTaskDelay(pdMS_TO_TICKS(50));
+
+    uint8_t wr_ptr[2] = {MAX30102_REG_FIFO_WR_PTR, 0x00};
+    uint8_t ov_cnt[2] = {MAX30102_REG_OVF_COUNTER, 0x00};
+    uint8_t rd_ptr[2] = {MAX30102_REG_FIFO_RD_PTR, 0x00};
+    i2c_master_transmit(g_max30102_dev, wr_ptr, 2, pdMS_TO_TICKS(100));
+    i2c_master_transmit(g_max30102_dev, ov_cnt, 2, pdMS_TO_TICKS(100));
+    i2c_master_transmit(g_max30102_dev, rd_ptr, 2, pdMS_TO_TICKS(100));
+
+    // Configure SpO2 mode while keeping the sensor in shutdown.
+	// Bit 7 = shutdown; bits 1:0 = SpO2 mode.
+	uint8_t mode_cmd[2] = {MAX30102_REG_MODE_CFG, 0x83};
+	i2c_master_transmit(g_max30102_dev, mode_cmd, 2, pdMS_TO_TICKS(100));
+
+    // 100 Hz sample rate, 411 us pulse width, 16384 nA ADC range.
+    uint8_t spo2_cmd[2] = {MAX30102_REG_SPO2_CFG, 0x67};
+    i2c_master_transmit(g_max30102_dev, spo2_cmd, 2, pdMS_TO_TICKS(100));
+
+    // Keep red and IR currents matched for the HR/SpO2 comparison.
+    // 0x32 is approximately 10 mA nominal per LED.
+    const uint8_t wrist_led_current = 0x5A; // wrist testing at 0x5A 
+
+    uint8_t red_pa[2] = {MAX30102_REG_LED1_PA, wrist_led_current};
+    uint8_t ir_pa[2]  = {MAX30102_REG_LED2_PA, wrist_led_current};
+
+    i2c_master_transmit(g_max30102_dev, red_pa, 2, pdMS_TO_TICKS(100));
+    i2c_master_transmit(g_max30102_dev, ir_pa, 2, pdMS_TO_TICKS(100));
+
+    ESP_LOGI(TAG, "MAX30102 PPG driver initialized successfully");
+    return ESP_OK;
+}
+
+static esp_err_t max30102_set_enabled(bool enabled)
+{
+    if (!g_max30102_dev) {
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    if (enabled) {
+        // Clear stale FIFO data before starting a new PPG session.
+        uint8_t wr_ptr[2] = {MAX30102_REG_FIFO_WR_PTR, 0x00};
+        uint8_t ovf_cnt[2] = {MAX30102_REG_OVF_COUNTER, 0x00};
+        uint8_t rd_ptr[2] = {MAX30102_REG_FIFO_RD_PTR, 0x00};
+
+        esp_err_t err = i2c_master_transmit(
+            g_max30102_dev, wr_ptr, 2, pdMS_TO_TICKS(100));
+        if (err != ESP_OK) return err;
+
+        err = i2c_master_transmit(
+            g_max30102_dev, ovf_cnt, 2, pdMS_TO_TICKS(100));
+        if (err != ESP_OK) return err;
+
+        err = i2c_master_transmit(
+            g_max30102_dev, rd_ptr, 2, pdMS_TO_TICKS(100));
+        if (err != ESP_OK) return err;
+    }
+
+    // Bit 7 controls shutdown; retain SpO2 mode in bits 1:0.
+    uint8_t mode_cmd[2] = {
+        MAX30102_REG_MODE_CFG,
+        enabled ? 0x03 : 0x83
+    };
+
+    return i2c_master_transmit(
+        g_max30102_dev, mode_cmd, 2, pdMS_TO_TICKS(100));
+}
+
+void sensor_hub_set_ppg_enabled(bool enabled)
+{
+    atomic_store_explicit(
+        &g_ppg_enabled_requested, enabled, memory_order_relaxed);
+}
+
+void sensor_hub_set_temperature_enabled(bool enabled)
+{
+    atomic_store_explicit(
+        &g_temp_enabled_requested, enabled, memory_order_relaxed);
+}
+
+void sensor_hub_request_temperature_snapshot(void)
+{
+    atomic_store_explicit(
+        &g_temp_snapshot_requested, true, memory_order_relaxed);
+}
+
+static esp_err_t qmi8658_init(i2c_master_bus_handle_t bus_handle)
+{
+    i2c_device_config_t dev_config = {
+        .dev_addr_length = I2C_ADDR_BIT_LEN_7,
+        .device_address = QMI8658_I2C_ADDR,
+        .scl_speed_hz = 100000,
+    };
+    esp_err_t ret = i2c_master_bus_add_device(bus_handle, &dev_config, &g_qmi8658_dev);
+    if (ret != ESP_OK) return ret;
+
+    uint8_t ctrl1[2] = {QMI8658_REG_CTRL1, 0x60};
+    i2c_master_transmit(g_qmi8658_dev, ctrl1, 2, pdMS_TO_TICKS(100));
+
+    uint8_t ctrl2[2] = {QMI8658_REG_CTRL2, 0x25};
+    i2c_master_transmit(g_qmi8658_dev, ctrl2, 2, pdMS_TO_TICKS(100));
+
+    uint8_t ctrl3[2] = {QMI8658_REG_CTRL3, 0x55};
+    i2c_master_transmit(g_qmi8658_dev, ctrl3, 2, pdMS_TO_TICKS(100));
+
+    uint8_t ctrl7[2] = {QMI8658_REG_CTRL7, 0x03};
+    i2c_master_transmit(g_qmi8658_dev, ctrl7, 2, pdMS_TO_TICKS(100));
+
+    return ESP_OK;
+}
+
+esp_err_t sensor_hub_init(i2c_master_bus_handle_t bus_handle)
+{
+    step_counter_init(); // Initialize step counter state
+    ESP_ERROR_CHECK(max30205_init(bus_handle));
+    ESP_ERROR_CHECK(max30102_init(bus_handle));
+    ESP_ERROR_CHECK(qmi8658_init(bus_handle));
+    return ESP_OK;
+}
+
+static esp_err_t max30205_read_temp(float *out_temp)
+{
+    if (!g_max30205_dev) return ESP_ERR_INVALID_ARG;
+    uint8_t reg = MAX30205_REG_TEMP;
+    uint8_t rx[2] = {0};
+    esp_err_t err = i2c_master_transmit_receive(g_max30205_dev, &reg, 1, rx, 2, pdMS_TO_TICKS(100));
+    if (err != ESP_OK) return err;
+    int16_t raw = ((int16_t)rx[0] << 8) | rx[1];
+    *out_temp = raw * 0.00390625f;
+    return ESP_OK;
+}
+
+esp_err_t max30102_read_fifo_batch(ppg_batch_t *out_batch)
+{
+    if (!g_max30102_dev || !out_batch) return ESP_ERR_INVALID_ARG;
+
+    out_batch->count = 0;
+    out_batch->overflow_occurred = false;
+    out_batch->read_success = false;
+
+    // 1. Atomic snapshot of WR_PTR, OVF_COUNTER, and RD_PTR in one 3-byte I2C transaction
+    uint8_t ptr_reg = MAX30102_REG_FIFO_WR_PTR;
+    uint8_t ptr_buf[3] = {0}; // [0]=WR_PTR, [1]=OVF_COUNTER, [2]=RD_PTR
+    esp_err_t err = i2c_master_transmit_receive(g_max30102_dev, &ptr_reg, 1, ptr_buf, 3, pdMS_TO_TICKS(100));
+    if (err != ESP_OK) return err;
+
+    uint8_t wr_ptr  = ptr_buf[0] & 0x1F;
+    uint8_t ovf_cnt = ptr_buf[1] & 0x1F;
+    uint8_t rd_ptr  = ptr_buf[2] & 0x1F;
+
+    // 2. Process overflow log & attempt OVF_COUNTER reset
+    if (ovf_cnt > 0) {
+        out_batch->overflow_occurred = true;
+        ESP_LOGW(TAG, "MAX30102 FIFO overflow detected: %u dropped samples", ovf_cnt);
+
+        uint8_t clear_ovf[2] = {MAX30102_REG_OVF_COUNTER, 0x00};
+        esp_err_t ovf_err = i2c_master_transmit(g_max30102_dev, clear_ovf, 2, pdMS_TO_TICKS(100));
+        if (ovf_err != ESP_OK) {
+            ESP_LOGE(TAG, "Critical: Failed to reset OVF_COUNTER register: %d", ovf_err);
+        }
+    }
+
+    // 3. Calculate unread samples based on pointer snapshot
+    uint8_t samples_available = 0;
+    if (wr_ptr == rd_ptr) {
+        samples_available = (ovf_cnt > 0) ? 32 : 0;
+    } else if (wr_ptr > rd_ptr) {
+        samples_available = wr_ptr - rd_ptr;
+    } else {
+        samples_available = (32 + wr_ptr) - rd_ptr;
+    }
+
+    if (samples_available == 0) {
+        out_batch->read_success = true;
+        return ESP_OK;
+    }
+
+    // 4. Cap batch read size to MAX30102_MAX_BATCH_SAMPLES (5) to protect task timing budget
+    uint8_t samples_to_read = (samples_available > MAX30102_MAX_BATCH_SAMPLES) ? 
+                               MAX30102_MAX_BATCH_SAMPLES : samples_available;
+
+    // 5. Burst read (samples_to_read * 6) bytes from REG_FIFO_DATA (0x07)
+    uint8_t fifo_reg = MAX30102_REG_FIFO_DATA;
+    uint8_t rx_buf[MAX30102_MAX_BATCH_SAMPLES * 6] = {0};
+    err = i2c_master_transmit_receive(g_max30102_dev, &fifo_reg, 1, rx_buf, samples_to_read * 6, pdMS_TO_TICKS(100));
+    if (err != ESP_OK) {
+        return err; // read_success remains false; overflow diagnostic preserved
+    }
+
+    // 6. Parse 6-byte sample pairs into batch array in chronological order
+    for (uint8_t i = 0; i < samples_to_read; i++) {
+        uint8_t *p = &rx_buf[i * 6];
+        out_batch->samples[i].red_cnt = (((uint32_t)p[0] << 16) | ((uint32_t)p[1] << 8) | p[2]) & 0x03FFFF;
+        out_batch->samples[i].ir_cnt  = (((uint32_t)p[3] << 16) | ((uint32_t)p[4] << 8) | p[5]) & 0x03FFFF;
+    }
+
+    out_batch->count = samples_to_read;
+    out_batch->read_success = true;
+    return ESP_OK;
+}
+
+static esp_err_t qmi8658_read_accel_gyro(float *ax, float *ay, float *az, float *gx, float *gy, float *gz)
+{
+    if (!g_qmi8658_dev) return ESP_ERR_INVALID_ARG;
+    uint8_t reg = QMI8658_REG_AX_L;
+    uint8_t rx[12] = {0};
+    esp_err_t err = i2c_master_transmit_receive(g_qmi8658_dev, &reg, 1, rx, 12, pdMS_TO_TICKS(100));
+    if (err != ESP_OK) return err;
+
+    int16_t raw_ax = ((int16_t)rx[1] << 8) | rx[0];
+    int16_t raw_ay = ((int16_t)rx[3] << 8) | rx[2];
+    int16_t raw_az = ((int16_t)rx[5] << 8) | rx[4];
+
+    int16_t raw_gx = ((int16_t)rx[7] << 8) | rx[6];
+    int16_t raw_gy = ((int16_t)rx[9] << 8) | rx[8];
+    int16_t raw_gz = ((int16_t)rx[11] << 8) | rx[10];
+
+    *ax = raw_ax / 4096.0f;
+    *ay = raw_ay / 4096.0f;
+    *az = raw_az / 4096.0f;
+    *gx = raw_gx / 32.0f;
+    *gy = raw_gy / 32.0f;
+    *gz = raw_gz / 32.0f;
+
+    return ESP_OK;
+}
+
+void sensor_hub_get_readings(sensor_readings_t *out_readings)
+{
+    if (out_readings) {
+        *out_readings = g_latest_readings;
+    }
+}
+
+/**
+ * @brief Main sensor sampling and dispatch task.
+ * 
+ * Runs on a 50 Hz nominal periodic schedule using vTaskDelayUntil().
+ * 
+ * SCHEDULING CADENCE:
+ * - IMU (QMI8658) + Step Counter: Evaluated every tick (20 ms / 50 Hz nominal).
+ * - PPG (MAX30102) FIFO batch drain: Evaluated every tick (20 ms) to match 100 Hz generation.
+ * - UI & BLE notifications: Sub-sampled every 10 ticks (~200 ms).
+ * - MAX30205 temperature: sensor converts continuously while the temperature screen is active.
+ */
+static void sensor_task(void *arg)
+{
+    (void) arg;
+    TickType_t xLastWakeTime = xTaskGetTickCount();
+    const TickType_t xFrequency = pdMS_TO_TICKS(20); // 20 ms period = 50 Hz nominal
+    
+    uint32_t tick_counter = 0;
+
+    ESP_LOGI(TAG, "Sensor task started on 50 Hz nominal periodic schedule");
+
+    while (1) {
+        // Enforce periodic execution (subject to I2C completion times and task preemption)
+        vTaskDelayUntil(&xLastWakeTime, xFrequency);
+
+        bool temp_enabled_requested = atomic_load_explicit(
+            &g_temp_enabled_requested, memory_order_relaxed);
+
+        if (temp_enabled_requested != g_temp_enabled) {
+            uint8_t config_cmd[2] = {
+                MAX30205_REG_CONFIG,
+                temp_enabled_requested ? 0x00 : 0x01
+            };
+
+            esp_err_t err = i2c_master_transmit(
+                g_max30205_dev, config_cmd, 2, pdMS_TO_TICKS(100));
+
+            if (err == ESP_OK) {
+                g_temp_enabled = temp_enabled_requested;
+
+                if (!g_temp_enabled) {
+                    atomic_store_explicit(
+                        &g_temp_snapshot_requested, false, memory_order_relaxed);
+                }
+            } else {
+                ESP_LOGW(TAG, "MAX30205 state change failed: %s", esp_err_to_name(err));
+            }
+        }
+
+        if (g_temp_enabled &&
+            atomic_exchange_explicit(
+                &g_temp_snapshot_requested, false, memory_order_relaxed)) {
+            float temp_c;
+            esp_err_t err = max30205_read_temp(&temp_c);
+
+            if (err == ESP_OK) {
+                g_latest_readings.temp_c = temp_c;
+                ui_update_temperature(temp_c);
+            } else {
+                ESP_LOGW(TAG, "MAX30205 temperature read failed: %s",
+                        esp_err_to_name(err));
+                ui_update_temperature(NAN);
+            }
+        }
+
+        // 1. Nominal 50 Hz IMU acquisition & Step Counter evaluation
+        if (g_qmi8658_dev) {
+            if (qmi8658_read_accel_gyro(&g_latest_readings.accel_x, 
+                                        &g_latest_readings.accel_y, 
+                                        &g_latest_readings.accel_z,
+                                        &g_latest_readings.gyro_x,  
+                                        &g_latest_readings.gyro_y,  
+                                        &g_latest_readings.gyro_z) == ESP_OK) {
+                
+                // Pass fresh 50 Hz acceleration (in g) to the step counter
+                if (step_counter_process_sample(g_latest_readings.accel_x, 
+                                               g_latest_readings.accel_y, 
+                                               g_latest_readings.accel_z)) {
+                    // Retrieve cumulative count once on step detection
+                    uint32_t current_steps = step_counter_get_count();
+
+                    // Update AMOLED display
+                    ui_update_step_count(current_steps);
+
+                    // Notify BLE client
+                    ble_telemetry_notify_step_count(current_steps);
+                }
+            }
+        }
+
+        // 2. Apply requested MAX30102 state changes in the sensor task.
+		bool ppg_requested = atomic_load_explicit(
+			&g_ppg_enabled_requested, memory_order_relaxed);
+
+		if (ppg_requested != g_ppg_enabled) {
+			esp_err_t state_err = max30102_set_enabled(ppg_requested);
+
+			if (state_err == ESP_OK) {
+				g_ppg_enabled = ppg_requested;
+				
+				if (!g_ppg_enabled) {
+					ppg_processor_reset();
+
+					g_latest_readings.heart_rate_bpm = 0;
+					g_latest_readings.heart_rate_valid = false;
+
+					g_latest_readings.spo2_percent = 0;
+					g_latest_readings.spo2_valid = false;
+				}
+
+                ESP_LOGI(
+                    TAG,
+                    "MAX30102 PPG %s",
+                    g_ppg_enabled ? "enabled" : "shutdown"
+                );
+            } else {
+                ESP_LOGE(
+                    TAG,
+                    "Failed to change MAX30102 state: %s",
+                    esp_err_to_name(state_err)
+                );
+            }
+        }
+
+        // Read and log actual MAX30102 FIFO samples.
+        if (g_ppg_enabled) {
+            ppg_batch_t batch;
+            esp_err_t ppg_err = max30102_read_fifo_batch(&batch);
+
+            if (ppg_err == ESP_OK && batch.read_success && batch.count > 0) {
+				for (uint8_t i = 0; i < batch.count; i++) {
+					ppg_processor_process_sample(
+						batch.samples[i].red_cnt,
+						batch.samples[i].ir_cnt
+					);
+				}
+
+				ppg_processor_get_hr(
+					&g_latest_readings.heart_rate_bpm,
+					&g_latest_readings.heart_rate_valid
+				);
+
+				ppg_processor_get_spo2(
+					&g_latest_readings.spo2_percent,
+					&g_latest_readings.spo2_valid
+				);
+
+				g_latest_readings.red_cnt =
+					batch.samples[batch.count - 1].red_cnt;
+
+				g_latest_readings.ir_cnt =
+					batch.samples[batch.count - 1].ir_cnt;
+
+				ui_ingest_ppg_batch(&batch);
+
+            } else if (ppg_err != ESP_OK) {
+                ESP_LOGW(TAG, "PPG FIFO batch read failed: %s",
+                         esp_err_to_name(ppg_err));
+            }
+        }
+
+        tick_counter++;
+
+        // 3. Sub-sampled UI/BLE notification dispatch (~200 ms cadence)
+        if (tick_counter % 10 == 0) {
+            ui_update_sensor_readings(&g_latest_readings);
+            ble_telemetry_notify_readings(&g_latest_readings);
+        }
+
+        if (tick_counter >= 100) tick_counter = 0;
+    }
+}
+
+void start_sensor_task(void)
+{
+    xTaskCreate(sensor_task, "sensor_task", 3072, NULL, 3, NULL);
+}

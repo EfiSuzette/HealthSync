@@ -1,0 +1,286 @@
+#include "ui_home.h"
+
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdint.h>
+#include <string.h>
+
+#include "lvgl.h"
+#include "ui_components.h"
+
+#define DISPLAY_WIDTH 368
+#define HEADER_TOP_OFFSET 15
+
+static lv_obj_t *lbl_steps = NULL;
+static lv_obj_t *lbl_bluetooth = NULL;
+static lv_obj_t *lbl_temperature = NULL;
+static lv_obj_t *lbl_heart_rate = NULL;
+static lv_obj_t *lbl_spo2 = NULL;
+static lv_obj_t *lbl_time_hour = NULL;
+static lv_obj_t *lbl_time_colon = NULL;
+static lv_obj_t *lbl_time_minute = NULL;
+static lv_obj_t *lbl_date = NULL;
+
+static lv_obj_t *create_metric_card(
+    lv_obj_t *screen,
+    lv_coord_t x,
+    lv_coord_t y,
+    const char *icon_text,
+    lv_color_t accent_color,
+    const char *initial_value,
+    const lv_font_t *value_font)
+{
+    lv_obj_t *card = lv_obj_create(screen);
+    lv_obj_remove_style_all(card);
+    lv_obj_set_size(card, 162, 92);
+    lv_obj_set_pos(card, x, y);
+    lv_obj_set_style_bg_color(
+        card, lv_color_hex(0x111113), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(card, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_radius(card, 16, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(card, 14, LV_PART_MAIN);
+    lv_obj_clear_flag(card, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_add_flag(card, LV_OBJ_FLAG_GESTURE_BUBBLE);
+
+    lv_obj_t *icon = lv_label_create(card);
+    lv_label_set_text(icon, icon_text);
+    lv_obj_set_style_text_font(
+        icon, &lv_font_montserrat_26, LV_PART_MAIN);
+    lv_obj_set_style_text_color(icon, accent_color, LV_PART_MAIN);
+    lv_obj_align(icon, LV_ALIGN_TOP_LEFT, 0, -3);
+
+    lv_obj_t *value = lv_label_create(card);
+    lv_label_set_text(value, initial_value);
+    lv_obj_set_width(value, 134);
+    lv_obj_set_style_text_font(value, value_font, LV_PART_MAIN);
+    lv_obj_set_style_text_color(
+        value, lv_color_white(), LV_PART_MAIN);
+    lv_obj_set_style_text_align(
+        value, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN);
+    lv_obj_align(value, LV_ALIGN_BOTTOM_LEFT, 0, 2);
+
+    return value;
+}
+
+lv_obj_t *ui_home_create(const ui_home_navigation_t *navigation)
+{
+    if (navigation == NULL) {
+        return NULL;
+    }
+
+    lv_obj_t *screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(screen, lv_color_black(), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
+
+    if (navigation->open_apps != NULL) {
+        lv_obj_add_event_cb(
+            screen, navigation->open_apps, LV_EVENT_GESTURE, NULL);
+    }
+
+    /* Keep the dashboard's Settings tap target while removing its visible pill. */
+    lv_obj_t *top_bar = lv_btn_create(screen);
+    lv_obj_remove_style_all(top_bar);
+    lv_obj_set_size(top_bar, 344, 44);
+    lv_obj_align(top_bar, LV_ALIGN_TOP_MID, 0, HEADER_TOP_OFFSET);
+    lv_obj_set_style_bg_opa(top_bar, LV_OPA_TRANSP, LV_PART_MAIN);
+    lv_obj_add_flag(top_bar, LV_OBJ_FLAG_GESTURE_BUBBLE);
+
+    if (navigation->open_settings != NULL) {
+        lv_obj_add_event_cb(
+            top_bar, navigation->open_settings, LV_EVENT_CLICKED, NULL);
+    }
+
+    ui_components_create_transparent_hit_area(
+        screen,
+        (DISPLAY_WIDTH - 344) / 2,
+        1,
+        344,
+        HEADER_TOP_OFFSET - 1,
+        navigation->open_settings);
+
+    lbl_bluetooth = lv_label_create(top_bar);
+    lv_label_set_text(lbl_bluetooth, LV_SYMBOL_BLUETOOTH);
+    lv_obj_set_style_text_font(
+        lbl_bluetooth, &lv_font_montserrat_26, LV_PART_MAIN);
+    lv_obj_set_style_text_color(
+        lbl_bluetooth, lv_color_hex(0x888899), LV_PART_MAIN);
+    lv_obj_align(lbl_bluetooth, LV_ALIGN_RIGHT_MID, -12, 0);
+
+    lbl_date = lv_label_create(screen);
+    lv_label_set_text(lbl_date, "NOV 16");
+    lv_obj_set_style_text_font(
+        lbl_date, &lv_font_montserrat_26, LV_PART_MAIN);
+    lv_obj_set_style_text_color(
+        lbl_date, lv_color_hex(0x8E8E93), LV_PART_MAIN);
+    lv_obj_set_style_text_letter_space(lbl_date, 2, LV_PART_MAIN);
+    lv_obj_align(lbl_date, LV_ALIGN_TOP_MID, 0, 82);
+
+    lv_obj_t *clock_row = lv_obj_create(screen);
+    lv_obj_remove_style_all(clock_row);
+    lv_obj_set_size(clock_row, 220, 62);
+    lv_obj_align(clock_row, LV_ALIGN_TOP_MID, 0, 122);
+    lv_obj_clear_flag(clock_row, LV_OBJ_FLAG_SCROLLABLE);
+
+    lbl_time_hour = lv_label_create(clock_row);
+    lv_label_set_text(lbl_time_hour, "18");
+    lv_obj_set_width(lbl_time_hour, 90);
+    lv_obj_set_style_text_font(
+        lbl_time_hour, &lv_font_montserrat_48, LV_PART_MAIN);
+    lv_obj_set_style_text_color(
+        lbl_time_hour, lv_color_white(), LV_PART_MAIN);
+    lv_obj_set_style_text_align(
+        lbl_time_hour, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN);
+    lv_obj_align(lbl_time_hour, LV_ALIGN_LEFT_MID, 8, 0);
+
+    lbl_time_colon = lv_label_create(clock_row);
+    lv_label_set_text(lbl_time_colon, ":");
+    lv_obj_set_width(lbl_time_colon, 24);
+    lv_obj_set_style_text_font(
+        lbl_time_colon, &lv_font_montserrat_48, LV_PART_MAIN);
+    lv_obj_set_style_text_color(
+        lbl_time_colon, lv_color_hex(0x52525B), LV_PART_MAIN);
+    lv_obj_set_style_text_align(
+        lbl_time_colon, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
+    lv_obj_align(lbl_time_colon, LV_ALIGN_LEFT_MID, 98, 0);
+
+    lbl_time_minute = lv_label_create(clock_row);
+    lv_label_set_text(lbl_time_minute, "44");
+    lv_obj_set_width(lbl_time_minute, 90);
+    lv_obj_set_style_text_font(
+        lbl_time_minute, &lv_font_montserrat_48, LV_PART_MAIN);
+    lv_obj_set_style_text_color(
+        lbl_time_minute, lv_color_hex(0xA1A1AA), LV_PART_MAIN);
+    lv_obj_set_style_text_align(
+        lbl_time_minute, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN);
+    lv_obj_align(lbl_time_minute, LV_ALIGN_LEFT_MID, 122, 0);
+
+    lbl_heart_rate = create_metric_card(
+        screen, 16, 236,
+        LV_SYMBOL_CHARGE, lv_color_hex(0xFF3B30), "-",
+        &lv_font_montserrat_36);
+    lbl_spo2 = create_metric_card(
+        screen, 190, 236,
+        LV_SYMBOL_TINT, lv_color_hex(0x0A84FF), "--%",
+        &lv_font_montserrat_36);
+    lbl_steps = create_metric_card(
+        screen, 16, 340,
+        LV_SYMBOL_SHUFFLE, lv_color_hex(0x30D158), "0",
+        &lv_font_montserrat_34);
+    lbl_temperature = create_metric_card(
+        screen, 190, 340,
+        LV_SYMBOL_WARNING, lv_color_hex(0xFF9F0A), "--.-°",
+        &lv_font_montserrat_34);
+
+    return screen;
+}
+
+void ui_home_set_steps(uint32_t step_count)
+{
+    if (lbl_steps != NULL) {
+        lv_label_set_text_fmt(
+            lbl_steps, "%lu", (unsigned long)step_count);
+    }
+}
+
+void ui_home_set_vitals(
+    float temp_c,
+    bool temp_valid,
+    uint16_t heart_rate_bpm,
+    bool heart_rate_valid,
+    uint8_t spo2_percent,
+    bool spo2_valid)
+{
+    if (lbl_temperature != NULL) {
+        if (temp_valid) {
+            char temperature_text[16];
+            snprintf(
+                temperature_text, sizeof(temperature_text),
+                "%.1f°", (double)temp_c);
+            lv_label_set_text(lbl_temperature, temperature_text);
+        } else {
+            lv_label_set_text(lbl_temperature, "--.-°");
+        }
+    }
+
+    if (lbl_heart_rate != NULL) {
+        if (heart_rate_valid) {
+            lv_label_set_text_fmt(
+                lbl_heart_rate, "%u", (unsigned)heart_rate_bpm);
+        } else {
+            lv_label_set_text(lbl_heart_rate, "-");
+        }
+    }
+
+    if (lbl_spo2 != NULL) {
+        if (spo2_valid) {
+            lv_label_set_text_fmt(
+                lbl_spo2, "%u%%", (unsigned)spo2_percent);
+        } else {
+            lv_label_set_text(lbl_spo2, "-");
+        }
+    }
+}
+
+void ui_home_set_datetime(const char *time_text, const char *date_text)
+{
+    if (lbl_date != NULL) {
+        lv_label_set_text(
+            lbl_date, date_text != NULL ? date_text : "Date not set");
+    }
+
+    if (lbl_time_hour == NULL || lbl_time_colon == NULL ||
+        lbl_time_minute == NULL) {
+        return;
+    }
+
+    const char *time_value = time_text != NULL ? time_text : "--:--";
+    const char *separator = strchr(time_value, ':');
+    if (separator == NULL) {
+        lv_label_set_text(lbl_time_hour, time_value);
+        lv_label_set_text(lbl_time_colon, "");
+        lv_label_set_text(lbl_time_minute, "");
+        return;
+    }
+
+    char hour[12];
+    size_t hour_length = (size_t)(separator - time_value);
+    if (hour_length >= sizeof(hour)) {
+        hour_length = sizeof(hour) - 1;
+    }
+    memcpy(hour, time_value, hour_length);
+    hour[hour_length] = '\0';
+
+    lv_label_set_text(lbl_time_hour, hour);
+    lv_label_set_text(lbl_time_colon, ":");
+    lv_label_set_text(lbl_time_minute, separator + 1);
+}
+
+void ui_home_set_ble_state(ble_ui_state_t state)
+{
+    if (lbl_bluetooth == NULL) {
+        return;
+    }
+
+    lv_color_t color;
+    switch (state) {
+        case BLE_UI_STATE_STOPPED:
+            color = lv_color_hex(0x4A4A4E);
+            break;
+        case BLE_UI_STATE_ADVERTISING:
+            color = lv_color_hex(0xFF9F0A);
+            break;
+        case BLE_UI_STATE_CONNECTED:
+            color = lv_color_hex(0x00D2FF);
+            break;
+        default:
+            color = lv_color_hex(0x4A4A4E);
+            break;
+    }
+
+    lv_obj_set_style_text_color(lbl_bluetooth, color, LV_PART_MAIN);
+}
+
+void ui_home_set_sos_available(bool available)
+{
+    (void)available;
+}

@@ -1,0 +1,39 @@
+Command: cmake -G Ninja -DPYTHON_DEPS_CHECKED=1 -DPYTHON=/home/fsztthp-linux/.espressif/python_env/idf5.5_py3.14_env/bin/python -DESP_PLATFORM=1 -DCCACHE_ENABLE=0 /home/fsztthp-linux/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/fsztthp-linux/.espressif/python_env/idf5.5_py3.14_env/lib/python3.14/site-packages/kconfgen/__main__.py", line 18, in <module>
+    main()
+    ~~~~^^
+  File "/home/fsztthp-linux/.espressif/python_env/idf5.5_py3.14_env/lib/python3.14/site-packages/kconfgen/core.py", line 646, in main
+    config = kconfiglib.Kconfig(args.kconfig, parser_version=parser_version)
+  File "/home/fsztthp-linux/.espressif/python_env/idf5.5_py3.14_env/lib/python3.14/site-packages/kconfiglib/core.py", line 921, in __init__
+    self()
+    ~~~~^^
+  File "/home/fsztthp-linux/.espressif/python_env/idf5.5_py3.14_env/lib/python3.14/site-packages/kconfiglib/core.py", line 935, in __call__
+    prev = self._parse_block(None, self.top_node, self.top_node)
+  File "/home/fsztthp-linux/.espressif/python_env/idf5.5_py3.14_env/lib/python3.14/site-packages/kconfiglib/core.py", line 2798, in _parse_block
+    self._parse_block(_T_ENDMENU, node, node)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/fsztthp-linux/.espressif/python_env/idf5.5_py3.14_env/lib/python3.14/site-packages/kconfiglib/core.py", line 2761, in _parse_block
+    prev = self._parse_block(None, parent, prev)
+  File "/home/fsztthp-linux/.espressif/python_env/idf5.5_py3.14_env/lib/python3.14/site-packages/kconfiglib/core.py", line 2761, in _parse_block
+    prev = self._parse_block(None, parent, prev)
+  File "/home/fsztthp-linux/.espressif/python_env/idf5.5_py3.14_env/lib/python3.14/site-packages/kconfiglib/core.py", line 2798, in _parse_block
+    self._parse_block(_T_ENDMENU, node, node)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/fsztthp-linux/.espressif/python_env/idf5.5_py3.14_env/lib/python3.14/site-packages/kconfiglib/core.py", line 2870, in _parse_block
+    raise KconfigError(
+    ...<3 lines>...
+    )
+kconfiglib.core.KconfigError: error: expected endmenu at end of /home/fsztthp-linux/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/components/waveshare__esp32_s3_touch_amoled_1_8/Kconfig
+CMake Error at /home/fsztthp-linux/esp-idf-v5.5.5/tools/cmake/kconfig.cmake:230 (message):
+  Failed to run kconfgen
+  (/home/fsztthp-linux/.espressif/python_env/idf5.5_py3.14_env/bin/python;-m;kconfgen;--list-separator=semicolon;--kconfig;/home/fsztthp-linux/esp-idf-v5.5.5/Kconfig;--sdkconfig-rename;/home/fsztthp-linux/esp-idf-v5.5.5/sdkconfig.rename;--config;/home/fsztthp-linux/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/sdkconfig;--env;IDF_MINIMAL_BUILD=n;--env-file;/home/fsztthp-linux/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/config.env).
+  Error 1
+Call Stack (most recent call first):
+  /home/fsztthp-linux/esp-idf-v5.5.5/tools/cmake/build.cmake:708 (__kconfig_generate_config)
+  /home/fsztthp-linux/esp-idf-v5.5.5/tools/cmake/project.cmake:752 (idf_build_process)
+  CMakeLists.txt:10 (project)
+
+

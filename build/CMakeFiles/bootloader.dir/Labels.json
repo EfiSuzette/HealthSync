@@ -1,0 +1,43 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "/home/fsztthp-linux/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/CMakeFiles/bootloader"
+		},
+		{
+			"file" : "/home/fsztthp-linux/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/CMakeFiles/bootloader.rule"
+		},
+		{
+			"file" : "/home/fsztthp-linux/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/CMakeFiles/bootloader-complete.rule"
+		},
+		{
+			"file" : "/home/fsztthp-linux/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/bootloader-prefix/src/bootloader-stamp/bootloader-build.rule"
+		},
+		{
+			"file" : "/home/fsztthp-linux/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/bootloader-prefix/src/bootloader-stamp/bootloader-configure.rule"
+		},
+		{
+			"file" : "/home/fsztthp-linux/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/bootloader-prefix/src/bootloader-stamp/bootloader-download.rule"
+		},
+		{
+			"file" : "/home/fsztthp-linux/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/bootloader-prefix/src/bootloader-stamp/bootloader-install.rule"
+		},
+		{
+			"file" : "/home/fsztthp-linux/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/bootloader-prefix/src/bootloader-stamp/bootloader-mkdir.rule"
+		},
+		{
+			"file" : "/home/fsztthp-linux/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/bootloader-prefix/src/bootloader-stamp/bootloader-patch.rule"
+		},
+		{
+			"file" : "/home/fsztthp-linux/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/bootloader-prefix/src/bootloader-stamp/bootloader-update.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"bootloader"
+		],
+		"name" : "bootloader"
+	}
+}

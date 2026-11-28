@@ -1,0 +1,4 @@
+[wokwi]
+version = 1
+firmware = "build/new_16mb.bin"
+elf = "build/HealthSync.elf"

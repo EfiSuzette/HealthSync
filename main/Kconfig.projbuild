@@ -1,0 +1,22 @@
+menu "HealthSync Configuration"
+
+config HEALTHSYNC_ENABLE_SENSOR_MONITOR
+    bool "Enable sensor monitor task"
+    default y
+    help
+        Start the background sensor monitor task at boot.
+
+config HEALTHSYNC_ENABLE_IMU_MONITOR
+    bool "Enable IMU monitor task"
+    default y
+    help
+        Start the background IMU monitor task at boot.
+
+config HEALTHSYNC_ENABLE_MAX30205_DIAGNOSTICS
+    bool "Enable MAX30205 diagnostics"
+    default n
+    help
+        Probe the MAX30205 address at startup checkpoints and periodically
+        log whether it acknowledges.
+
+endmenu
