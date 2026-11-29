@@ -1,4 +1,4 @@
-/* * Data converted from /home/fsztthp-linux/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/esp-idf/mbedtls/x509_crt_bundle
+/* * Data converted from /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/esp-idf/mbedtls/x509_crt_bundle
  */
 .data
 #if !defined (__APPLE__) && !defined (__linux__)

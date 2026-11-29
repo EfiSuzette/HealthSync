@@ -36,7 +36,8 @@ typedef enum {
     SOS_CMD_NONE = 0,
     SOS_CMD_MANUAL_START,
     SOS_CMD_MANUAL_CONFIRM,
-    SOS_CMD_FALL_CONFIRM
+    SOS_CMD_FALL_CONFIRM,
+    SOS_CMD_CANCEL
 } sos_cmd_t;
 
 esp_err_t sos_manager_init(void);

@@ -1,6 +1,6 @@
 /* Automatically generated file; DO NOT EDIT */
 /* Espressif IoT Development Framework Linker Script */
-/* Generated from: /home/fsztthp-linux/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/esp-idf/esp_system/ld/sections.ld.in */
+/* Generated from: /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/esp-idf/esp_system/ld/sections.ld.in */
 
 /*
  * SPDX-FileCopyrightText: 2021 Espressif Systems (Shanghai) CO LTD

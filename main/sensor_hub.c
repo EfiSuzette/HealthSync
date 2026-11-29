@@ -37,6 +37,14 @@ static const char *TAG = "SENSOR_HUB";
 #define QMI8658_REG_CTRL7      		0x08
 #define QMI8658_REG_AX_L       		0x35
 
+// Stationary offsets estimated from the supplied watch-on-table readings.
+#define QMI8658_ACCEL_OFFSET_X_G       0.117f
+#define QMI8658_ACCEL_OFFSET_Y_G      -0.037f
+#define QMI8658_ACCEL_OFFSET_Z_G      -0.012f
+#define QMI8658_GYRO_OFFSET_X_DPS    -11.5f
+#define QMI8658_GYRO_OFFSET_Y_DPS      1.9f
+#define QMI8658_GYRO_OFFSET_Z_DPS     -0.3f
+
 static i2c_master_dev_handle_t g_max30205_dev = NULL;
 static i2c_master_dev_handle_t g_max30102_dev = NULL;
 static i2c_master_dev_handle_t g_qmi8658_dev  = NULL;
@@ -349,6 +357,14 @@ static esp_err_t qmi8658_read_accel_gyro(float *ax, float *ay, float *az, float 
     *gx = raw_gx / 32.0f;
     *gy = raw_gy / 32.0f;
     *gz = raw_gz / 32.0f;
+
+    // Subtract stationary sensor bias so flat X/Y and stationary gyro approach zero.
+    *ax -= QMI8658_ACCEL_OFFSET_X_G;
+    *ay -= QMI8658_ACCEL_OFFSET_Y_G;
+    *az -= QMI8658_ACCEL_OFFSET_Z_G;
+    *gx -= QMI8658_GYRO_OFFSET_X_DPS;
+    *gy -= QMI8658_GYRO_OFFSET_Y_DPS;
+    *gz -= QMI8658_GYRO_OFFSET_Z_DPS;
 
     return ESP_OK;
 }

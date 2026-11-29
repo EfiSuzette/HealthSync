@@ -1,2 +1,2 @@
-source /home/fsztthp-linux/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/gdbinit/symbols
-source /home/fsztthp-linux/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/gdbinit/connect
+source /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/gdbinit/symbols
+source /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/gdbinit/connect

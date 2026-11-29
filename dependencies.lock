@@ -179,7 +179,7 @@ dependencies:
   waveshare/esp32_s3_touch_amoled_1_8:
     dependencies: []
     source:
-      path: /home/fsztthp-linux/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/components/waveshare__esp32_s3_touch_amoled_1_8
+      path: /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/components/waveshare__esp32_s3_touch_amoled_1_8
       type: local
     version: 1.1.4
   waveshare/esp_lcd_sh8601:

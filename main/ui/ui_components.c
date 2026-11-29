@@ -96,6 +96,22 @@ lv_obj_t *ui_components_create_header_bar(
     return header;
 }
 
+lv_obj_t *ui_components_create_header_bar_at(
+    lv_obj_t *screen,
+    const char *title,
+    lv_coord_t y,
+    lv_coord_t height)
+{
+    lv_obj_t *header = ui_components_create_header_bar(screen, title);
+
+    if (header != NULL) {
+        lv_obj_set_size(header, 368, height);
+        lv_obj_set_pos(header, 0, y);
+    }
+
+    return header;
+}
+
 void ui_components_set_header_time(const char *time_text)
 {
     snprintf(
