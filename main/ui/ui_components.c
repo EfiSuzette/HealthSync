@@ -4,7 +4,7 @@
 #include <stdio.h>
 
 #define HEADER_TOP_OFFSET 15
-#define MAX_HEADER_TIME_LABELS 8
+#define MAX_HEADER_TIME_LABELS 10
 
 static lv_obj_t *header_time_labels[MAX_HEADER_TIME_LABELS];
 static size_t header_time_label_count;
@@ -74,15 +74,17 @@ lv_obj_t *ui_components_create_header_bar(
 
     lv_obj_t *title_label = lv_label_create(header);
     lv_label_set_text(title_label, title);
-    lv_obj_set_width(title_label, 220);
+    lv_obj_set_width(title_label, 228);
     lv_label_set_long_mode(title_label, LV_LABEL_LONG_DOT);
     lv_obj_set_style_text_color(
         title_label, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+    lv_obj_set_style_text_font(
+        title_label, &lv_font_montserrat_26, LV_PART_MAIN);
     lv_obj_align(title_label, LV_ALIGN_LEFT_MID, 16, 0);
 
     lv_obj_t *time_label = lv_label_create(header);
     lv_label_set_text(time_label, current_header_time);
-    lv_obj_set_width(time_label, 84);
+    lv_obj_set_width(time_label, 140);
     lv_obj_set_style_text_align(
         time_label, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN);
     lv_obj_set_style_text_color(

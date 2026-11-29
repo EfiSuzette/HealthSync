@@ -205,7 +205,7 @@ static int sensor_chr_access_cb(uint16_t conn_handle, uint16_t attr_handle,
             return BLE_ATT_ERR_UNLIKELY;
         }
 
-        uint8_t active = (sos_get_state() == SOS_STATE_ACTIVE_LOCAL) ? 1 : 0;
+        uint8_t active = (sos_get_state() == SOS_STATE_ACTIVE) ? 1 : 0;
         return os_mbuf_append(ctxt->om, &active, sizeof(active)) == 0
             ? 0
             : BLE_ATT_ERR_INSUFFICIENT_RES;

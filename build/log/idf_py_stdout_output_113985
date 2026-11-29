@@ -1,0 +1,19 @@
+Command: ninja all
+[1/10] Performing build step for 'bootloader'
+[1/1] cd /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/bootloader/esp-idf/esptool_py && /home/fsztt/.espressif/python_env/idf5.5_py3.14_env/bin/python /home/fsztt/esp-idf-v5.5.5/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/bootloader/bootloader.bin
+Bootloader binary size 0x5160 bytes. 0x2ea0 bytes (36%) free.
+[2/10] No install step for 'bootloader'
+[3/10] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/ui/ui_components.c.obj
+[4/10] Completed 'bootloader'
+[5/10] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/ui/ui_settings.c.obj
+[6/10] Linking C static library esp-idf/main/libmain.a
+[7/10] Generating esp-idf/esp_system/ld/sections.ld
+[8/10] Linking CXX executable HealthSync.elf
+[9/10] Generating binary image from built executable
+esptool.py v4.14.0
+Creating esp32s3 image...
+Merged 2 ELF sections
+Successfully created esp32s3 image.
+Generated /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/HealthSync.bin
+[10/10] cd /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/esp-idf/esptool_py && /home/fsztt/.espressif/python_env/idf5.5_py3.14_env/bin/python /home/fsztt/esp-idf-v5.5.5/components/partition_table/check_sizes.py --offset 0x8000 partition --type app /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/partition_table/partition-table.bin /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/HealthSync.bin
+HealthSync.bin binary size 0x1049f0 bytes. Smallest app partition is 0x200000 bytes. 0xfb610 bytes (49%) free.

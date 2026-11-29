@@ -138,8 +138,10 @@ lv_obj_t *ui_home_create(const ui_home_navigation_t *navigation)
 
     lbl_date = lv_label_create(screen);
     lv_label_set_text(lbl_date, "NOV 16");
+    lv_obj_set_width(lbl_date, 348);
+    lv_obj_set_style_text_align(lbl_date, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
     lv_obj_set_style_text_font(
-        lbl_date, &lv_font_montserrat_26, LV_PART_MAIN);
+        lbl_date, &lv_font_montserrat_28, LV_PART_MAIN);
     lv_obj_set_style_text_color(
         lbl_date, lv_color_hex(0x8E8E93), LV_PART_MAIN);
     lv_obj_set_style_text_letter_space(lbl_date, 2, LV_PART_MAIN);
@@ -160,7 +162,7 @@ lv_obj_t *ui_home_create(const ui_home_navigation_t *navigation)
         lbl_time_hour, lv_color_hex(0xA1A1AA), LV_PART_MAIN);
     lv_obj_set_style_text_align(
         lbl_time_hour, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN);
-    lv_obj_align(lbl_time_hour, LV_ALIGN_LEFT_MID, 8, 0);
+    lv_obj_align(lbl_time_hour, LV_ALIGN_LEFT_MID, 13, 0);
 
     lbl_time_colon = lv_label_create(clock_row);
     lv_label_set_text(lbl_time_colon, ":");
@@ -171,7 +173,7 @@ lv_obj_t *ui_home_create(const ui_home_navigation_t *navigation)
         lbl_time_colon, lv_color_hex(0x52525B), LV_PART_MAIN);
     lv_obj_set_style_text_align(
         lbl_time_colon, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
-    lv_obj_align(lbl_time_colon, LV_ALIGN_LEFT_MID, 98, 0);
+    lv_obj_align(lbl_time_colon, LV_ALIGN_LEFT_MID, 103, 0);
 
     lbl_time_minute = lv_label_create(clock_row);
     lv_label_set_text(lbl_time_minute, "44");
@@ -182,16 +184,16 @@ lv_obj_t *ui_home_create(const ui_home_navigation_t *navigation)
         lbl_time_minute, lv_color_hex(0xA1A1AA), LV_PART_MAIN);
     lv_obj_set_style_text_align(
         lbl_time_minute, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN);
-    lv_obj_align(lbl_time_minute, LV_ALIGN_LEFT_MID, 122, 0);
+    lv_obj_align(lbl_time_minute, LV_ALIGN_LEFT_MID, 127, 0);
 
     lbl_time_period = lv_label_create(clock_row);
     lv_label_set_text(lbl_time_period, "");
     lv_obj_set_width(lbl_time_period, 48);
     lv_obj_set_style_text_font(
-        lbl_time_period, &lv_font_montserrat_20, LV_PART_MAIN);
+        lbl_time_period, &lv_font_montserrat_28, LV_PART_MAIN);
     lv_obj_set_style_text_color(
         lbl_time_period, lv_color_hex(0xA1A1AA), LV_PART_MAIN);
-    lv_obj_align(lbl_time_period, LV_ALIGN_LEFT_MID, 212, 11);
+    lv_obj_align(lbl_time_period, LV_ALIGN_LEFT_MID, 207, 11);
 
     lbl_heart_rate = create_metric_card(
         screen, 16, 236,
@@ -310,10 +312,10 @@ void ui_home_set_datetime(const char *time_text, const char *date_text)
     lv_label_set_text(lbl_time_period, period != NULL ? period + 1 : "");
 
     if (period != NULL) {
-        lv_obj_align(lbl_time_hour, LV_ALIGN_LEFT_MID, 8, 0);
-        lv_obj_align(lbl_time_colon, LV_ALIGN_LEFT_MID, 98, 0);
-        lv_obj_align(lbl_time_minute, LV_ALIGN_LEFT_MID, 122, 0);
-        lv_obj_align(lbl_time_period, LV_ALIGN_LEFT_MID, 212, 11);
+        lv_obj_align(lbl_time_hour, LV_ALIGN_LEFT_MID, 13, 0);
+        lv_obj_align(lbl_time_colon, LV_ALIGN_LEFT_MID, 103, 0);
+        lv_obj_align(lbl_time_minute, LV_ALIGN_LEFT_MID, 127, 0);
+        lv_obj_align(lbl_time_period, LV_ALIGN_LEFT_MID, 207, 11);
     } else {
         lv_obj_align(lbl_time_hour, LV_ALIGN_LEFT_MID, 33, 0);
         lv_obj_align(lbl_time_colon, LV_ALIGN_LEFT_MID, 123, 0);

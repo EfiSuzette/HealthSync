@@ -20,10 +20,9 @@ extern "C" {
 typedef enum {
     SOS_STATE_UNINITIALIZED = -1,
     SOS_STATE_IDLE = 0,
-    SOS_STATE_MANUAL_CONFIRM_PENDING,
     SOS_STATE_FALL_SUSPECTED,
     SOS_STATE_FALL_CONFIRMATION_PENDING,
-    SOS_STATE_ACTIVE_LOCAL
+    SOS_STATE_ACTIVE
 } sos_state_t;
 
 typedef enum {
@@ -35,14 +34,12 @@ typedef enum {
 typedef enum {
     SOS_CMD_NONE = 0,
     SOS_CMD_MANUAL_START,
-    SOS_CMD_MANUAL_CONFIRM,
     SOS_CMD_FALL_CONFIRM,
     SOS_CMD_CANCEL
 } sos_cmd_t;
 
 esp_err_t sos_manager_init(void);
 esp_err_t sos_request_manual_activation(void);
-esp_err_t sos_confirm_manual_activation(void);
 esp_err_t sos_confirm_fall_activation(void);
 esp_err_t sos_request_cancel(void);
 sos_state_t sos_get_state(void);

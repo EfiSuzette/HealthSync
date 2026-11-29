@@ -164,7 +164,7 @@ lv_obj_t *ui_settings_create_bluetooth(
 {
     lv_obj_t *screen = create_detail_screen("BLUETOOTH", gesture_back_callback);
     lv_obj_t *card = lv_obj_create(screen);
-    lv_obj_set_size(card, 344, 360);
+    lv_obj_set_size(card, 348, 360);
     lv_obj_align(card, LV_ALIGN_TOP_MID, 0, 68);
     ui_components_apply_card_style(card);
     lv_obj_clear_flag(card, LV_OBJ_FLAG_SCROLLABLE);
@@ -175,10 +175,10 @@ lv_obj_t *ui_settings_create_bluetooth(
         lbl_ble_icon, &lv_font_montserrat_28, LV_PART_MAIN);
     lv_obj_set_style_text_color(
         lbl_ble_icon, lv_color_hex(0x00E5FF), LV_PART_MAIN);
-    lv_obj_align(lbl_ble_icon, LV_ALIGN_TOP_MID, 0, 24);
+    lv_obj_align(lbl_ble_icon, LV_ALIGN_TOP_MID, 0, 28);
 
     lbl_ble_state = lv_label_create(card);
-    lv_obj_set_width(lbl_ble_state, 304);
+    lv_obj_set_width(lbl_ble_state, 348);
     lv_label_set_long_mode(lbl_ble_state, LV_LABEL_LONG_WRAP);
     lv_label_set_text(lbl_ble_state, "Sharing is off");
     lv_obj_set_style_text_color(
@@ -186,11 +186,11 @@ lv_obj_t *ui_settings_create_bluetooth(
     lv_obj_set_style_text_align(
         lbl_ble_state, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
     lv_obj_set_style_text_font(
-        lbl_ble_state, &lv_font_montserrat_24, LV_PART_MAIN);
+        lbl_ble_state, &lv_font_montserrat_28, LV_PART_MAIN);
     lv_obj_align(lbl_ble_state, LV_ALIGN_TOP_MID, 0, 68);
 
     lbl_ble_description = lv_label_create(card);
-    lv_obj_set_width(lbl_ble_description, 304);
+    lv_obj_set_width(lbl_ble_description, 348);
     lv_label_set_long_mode(lbl_ble_description, LV_LABEL_LONG_WRAP);
     lv_label_set_text(
         lbl_ble_description,
@@ -199,15 +199,18 @@ lv_obj_t *ui_settings_create_bluetooth(
         lbl_ble_description, lv_color_hex(0xA1A1AA), LV_PART_MAIN);
     lv_obj_set_style_text_align(
         lbl_ble_description, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
-    lv_obj_align(lbl_ble_description, LV_ALIGN_TOP_MID, 0, 116);
+    lv_obj_align(lbl_ble_description, LV_ALIGN_TOP_MID, 0, 108);
 
     btn_ble_toggle = lv_btn_create(card);
     lv_obj_set_size(btn_ble_toggle, 280, 70);
-    lv_obj_align(btn_ble_toggle, LV_ALIGN_TOP_MID, 0, 210);
+    lv_obj_align(btn_ble_toggle, LV_ALIGN_TOP_MID, 0, 228);
     lv_obj_set_style_bg_color(
         btn_ble_toggle, lv_color_hex(0x0066CC), LV_PART_MAIN);
     lv_obj_set_style_radius(btn_ble_toggle, 16, LV_PART_MAIN);
     lv_obj_set_style_shadow_width(btn_ble_toggle, 0, LV_PART_MAIN);
+    lv_obj_set_style_outline_width(
+        btn_ble_toggle, 0, LV_PART_MAIN | LV_STATE_ANY);
+    lv_obj_set_style_pad_all(btn_ble_toggle, 0, LV_PART_MAIN);
     lv_obj_clear_flag(btn_ble_toggle, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_add_flag(btn_ble_toggle, LV_OBJ_FLAG_GESTURE_BUBBLE);
 
@@ -222,6 +225,8 @@ lv_obj_t *ui_settings_create_bluetooth(
     lbl_ble_toggle = lv_label_create(btn_ble_toggle);
     lv_obj_set_width(lbl_ble_toggle, 260);
     lv_label_set_text(lbl_ble_toggle, "Start sharing");
+    lv_obj_set_style_text_font(
+        lbl_ble_toggle, &lv_font_montserrat_28, LV_PART_MAIN);
     lv_obj_set_style_text_color(
         lbl_ble_toggle, lv_color_white(), LV_PART_MAIN);
     lv_obj_set_style_text_align(
@@ -354,7 +359,7 @@ lv_obj_t *ui_settings_create_display(
         &brightness_adjust_callback_storage);
 
     lbl_brightness = lv_label_create(card);
-    lv_obj_set_width(lbl_brightness, 96);
+    lv_obj_set_width(lbl_brightness, 348);
     lv_obj_set_style_text_color(
         lbl_brightness, lv_color_hex(0x00E5FF), LV_PART_MAIN);
     lv_obj_set_style_text_align(
@@ -377,7 +382,7 @@ lv_obj_t *ui_settings_create_display(
         &timeout_adjust_callback_storage);
 
     lbl_display_timeout = lv_label_create(card);
-    lv_obj_set_width(lbl_display_timeout, 112);
+    lv_obj_set_width(lbl_display_timeout, 348);
     lv_obj_set_style_text_color(
         lbl_display_timeout, lv_color_hex(0x00E5FF), LV_PART_MAIN);
     lv_obj_set_style_text_align(
@@ -406,22 +411,26 @@ lv_obj_t *ui_settings_create_datetime(
     lv_obj_clear_flag(card, LV_OBJ_FLAG_SCROLLABLE);
 
     lv_obj_t *time_title = lv_label_create(card);
-    lv_label_set_text(time_title, "Current time");
+    lv_label_set_text(time_title, "Current Date & Time");
+    lv_obj_set_width(time_title, 348);
+    lv_obj_set_style_text_align(time_title, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
     lv_obj_set_style_text_color(
         time_title, lv_color_hex(0xA1A1AA), LV_PART_MAIN);
-    lv_obj_align(time_title, LV_ALIGN_TOP_MID, 0, 48);
+    lv_obj_align(time_title, LV_ALIGN_TOP_MID, 0, 28);
+
+    lbl_current_date = lv_label_create(card);
+    lv_obj_set_style_text_color(
+        lbl_current_date, lv_color_white(), LV_PART_MAIN);
+    lv_obj_align(lbl_current_date, LV_ALIGN_TOP_MID, 0, 78);
 
     lbl_current_time = lv_label_create(card);
+    lv_obj_set_width(lbl_current_time, 348);
+    lv_obj_set_style_text_align(lbl_current_time, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
     lv_obj_set_style_text_color(
         lbl_current_time, lv_color_white(), LV_PART_MAIN);
     lv_obj_set_style_text_font(
         lbl_current_time, &lv_font_montserrat_28, LV_PART_MAIN);
-    lv_obj_align(lbl_current_time, LV_ALIGN_TOP_MID, 0, 78);
-
-    lbl_current_date = lv_label_create(card);
-    lv_obj_set_style_text_color(
-        lbl_current_date, lv_color_hex(0xA1A1AA), LV_PART_MAIN);
-    lv_obj_align(lbl_current_date, LV_ALIGN_TOP_MID, 0, 128);
+    lv_obj_align(lbl_current_time, LV_ALIGN_TOP_MID, 0, 128);
 
     lv_obj_t *format_title = lv_label_create(card);
     lv_label_set_text(format_title, "Time format");
@@ -455,21 +464,21 @@ lv_obj_t *ui_settings_create_device_info(
 
     lv_obj_t *name = lv_label_create(card);
     lv_label_set_text(name, "HealthSync Watch");
-    lv_obj_set_width(name, 304);
+    lv_obj_set_width(name, 348);
     lv_label_set_long_mode(name, LV_LABEL_LONG_WRAP);
     lv_obj_set_style_text_color(name, lv_color_white(), LV_PART_MAIN);
     lv_obj_set_style_text_align(name, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
-    lv_obj_align(name, LV_ALIGN_TOP_MID, 0, 64);
+    lv_obj_align(name, LV_ALIGN_TOP_MID, 0, 30);
 
     lv_obj_t *version_label = lv_label_create(card);
     lv_label_set_text_fmt(version_label, "Version %s", version ? version : "unknown");
-    lv_obj_set_width(version_label, 304);
+    lv_obj_set_width(version_label, 348);
     lv_label_set_long_mode(version_label, LV_LABEL_LONG_WRAP);
     lv_obj_set_style_text_color(
         version_label, lv_color_hex(0xA1A1AA), LV_PART_MAIN);
     lv_obj_set_style_text_align(
         version_label, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
-    lv_obj_align(version_label, LV_ALIGN_TOP_MID, 0, 100);
+    lv_obj_align(version_label, LV_ALIGN_TOP_MID, 0, 80);
 
     return screen;
 }

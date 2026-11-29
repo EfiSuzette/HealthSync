@@ -18,7 +18,7 @@ lv_obj_t *ui_voice_create(ui_event_cb_t gesture_back_callback)
     lv_label_set_text(label, "Under Development");
     lv_obj_set_style_text_color(label, lv_color_white(), LV_PART_MAIN);
     lv_obj_set_style_text_font(
-        label, &lv_font_montserrat_26, LV_PART_MAIN);
+        label, &lv_font_montserrat_28, LV_PART_MAIN);
     lv_obj_align(label, LV_ALIGN_CENTER, 0, 24);
 
     return screen;

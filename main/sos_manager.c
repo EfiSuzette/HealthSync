@@ -200,24 +200,18 @@ static void apply_command_to_state_internal(sos_cmd_t cmd)
         case SOS_CMD_MANUAL_START:
             if (g_sos_state == SOS_STATE_IDLE) {
                 reset_fall_detector();
-                g_sos_state = SOS_STATE_MANUAL_CONFIRM_PENDING;
+                // Manual activation is immediate; state changes drive UI and BLE updates.
+                g_sos_state = SOS_STATE_ACTIVE;
                 g_trigger_type = SOS_TRIGGER_MANUAL;
-                ESP_LOGI(TAG, "Manual SOS requested -> Pending Confirmation");
-            }
-            break;
-
-        case SOS_CMD_MANUAL_CONFIRM:
-            if (g_sos_state == SOS_STATE_MANUAL_CONFIRM_PENDING) {
-                g_sos_state = SOS_STATE_ACTIVE_LOCAL;
-                ESP_LOGW(TAG, "Manual SOS confirmed -> SOS_STATE_ACTIVE_LOCAL");
+                ESP_LOGW(TAG, "Manual SOS activated");
             }
             break;
 
         case SOS_CMD_FALL_CONFIRM:
             if (g_sos_state == SOS_STATE_FALL_CONFIRMATION_PENDING) {
                 g_countdown_timer_ms = 0;
-                g_sos_state = SOS_STATE_ACTIVE_LOCAL;
-                ESP_LOGW(TAG, "Fall SOS confirmed -> SOS_STATE_ACTIVE_LOCAL");
+                g_sos_state = SOS_STATE_ACTIVE;
+                ESP_LOGW(TAG, "Fall SOS confirmed -> SOS_STATE_ACTIVE");
             }
             break;
 
@@ -332,9 +326,6 @@ static void sos_task(void *pvParameters)
                         }
                         break;
 
-                    case SOS_STATE_MANUAL_CONFIRM_PENDING:
-                        break;
-
                     case SOS_STATE_FALL_SUSPECTED:
                         if (sample_valid &&
                             window_ready &&
@@ -380,18 +371,18 @@ static void sos_task(void *pvParameters)
                         if (g_countdown_timer_ms <=
                             total_deadline_delta_ms) {
                             g_countdown_timer_ms = 0;
-                            g_sos_state = SOS_STATE_ACTIVE_LOCAL;
+                            g_sos_state = SOS_STATE_ACTIVE;
 
                             ESP_LOGW(
                                 TAG,
-                                "SOS countdown expired -> LOCAL SOS ACTIVE");
+                                "SOS countdown expired -> SOS ACTIVE");
                         } else {
                             g_countdown_timer_ms -=
                                 total_deadline_delta_ms;
                         }
                         break;
 
-                    case SOS_STATE_ACTIVE_LOCAL:
+                    case SOS_STATE_ACTIVE:
                     case SOS_STATE_UNINITIALIZED:
                     default:
                         break;
@@ -402,9 +393,9 @@ static void sos_task(void *pvParameters)
             xSemaphoreGive(g_sos_mutex);
 
             if (previous_state != current_state) {
-                if (current_state == SOS_STATE_ACTIVE_LOCAL) {
+                if (current_state == SOS_STATE_ACTIVE) {
                     ble_telemetry_notify_sos_status(true);
-                } else if (previous_state == SOS_STATE_ACTIVE_LOCAL) {
+                } else if (previous_state == SOS_STATE_ACTIVE) {
                     ble_telemetry_notify_sos_status(false);
                 }
             }
@@ -474,11 +465,6 @@ static esp_err_t send_sos_cmd(sos_cmd_t cmd)
 esp_err_t sos_request_manual_activation(void)
 {
     return send_sos_cmd(SOS_CMD_MANUAL_START);
-}
-
-esp_err_t sos_confirm_manual_activation(void)
-{
-    return send_sos_cmd(SOS_CMD_MANUAL_CONFIRM);
 }
 
 esp_err_t sos_confirm_fall_activation(void)

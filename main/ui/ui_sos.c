@@ -29,7 +29,7 @@ static void sos_primary_button_cb(lv_event_t *event)
         err = sos_request_manual_activation();
     } else if (state == SOS_STATE_FALL_CONFIRMATION_PENDING) {
         err = sos_confirm_fall_activation();
-    } else if (state == SOS_STATE_ACTIVE_LOCAL) {
+    } else if (state == SOS_STATE_ACTIVE) {
         err = sos_request_cancel();
 
         if (err == ESP_OK && return_from_sos != NULL) {
@@ -210,7 +210,7 @@ void ui_sos_render(bool initialized, sos_state_t state)
             break;
         }
 
-        case SOS_STATE_ACTIVE_LOCAL:
+        case SOS_STATE_ACTIVE:
             lv_label_set_text(lbl_status, "ALERT ACTIVE");
             lv_obj_set_style_text_color(
                 lbl_status, lv_color_hex(0xFF3B30), LV_PART_MAIN);

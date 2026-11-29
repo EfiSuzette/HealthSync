@@ -365,10 +365,6 @@ static void perform_return_navigation(void)
         return;
     }
 
-    if (state == SOS_STATE_MANUAL_CONFIRM_PENDING) {
-        sos_request_cancel();
-    }
-
     lv_obj_t *target =
         (scr_previous_before_sos != NULL)
             ? scr_previous_before_sos
@@ -631,7 +627,7 @@ static void update_sos_ui(void)
 
     if ((state == SOS_STATE_FALL_SUSPECTED ||
          state == SOS_STATE_FALL_CONFIRMATION_PENDING ||
-         state == SOS_STATE_ACTIVE_LOCAL) &&
+         state == SOS_STATE_ACTIVE) &&
         lv_scr_act() != scr_sos) {
         if (scr_previous_before_sos == NULL) {
             scr_previous_before_sos = lv_scr_act();
