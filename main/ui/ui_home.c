@@ -9,7 +9,6 @@
 #include "ui_components.h"
 #include "ui_symbols.h"
 
-#define DISPLAY_WIDTH 368
 #define HEADER_TOP_OFFSET 15
 
 static lv_obj_t *lbl_steps = NULL;
@@ -94,14 +93,6 @@ lv_obj_t *ui_home_create(const ui_home_navigation_t *navigation)
         lv_obj_add_event_cb(
             top_bar, navigation->open_settings, LV_EVENT_CLICKED, NULL);
     }
-
-    ui_components_create_transparent_hit_area(
-        screen,
-        (DISPLAY_WIDTH - 344) / 2,
-        1,
-        344,
-        HEADER_TOP_OFFSET - 1,
-        navigation->open_settings);
 
     lv_obj_t *status_group = lv_obj_create(top_bar);
     lv_obj_remove_style_all(status_group);

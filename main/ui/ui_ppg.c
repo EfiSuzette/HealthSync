@@ -102,7 +102,8 @@ static lv_obj_t *create_led_button(
     int direction)
 {
     lv_obj_t *button = lv_btn_create(parent);
-    lv_obj_set_size(button, 136, 48);
+    // Match the 70 px action-button height used by the other screens.
+    lv_obj_set_size(button, 136, 70);
     lv_obj_set_style_bg_color(button, lv_color_hex(0x30343A), LV_PART_MAIN);
     lv_obj_set_style_radius(button, 12, LV_PART_MAIN);
     lv_obj_set_style_shadow_width(button, 0, LV_PART_MAIN);

@@ -61,6 +61,12 @@ static lv_obj_t *scr_temperature = NULL;
 static lv_obj_t *scr_sos = NULL;
 static lv_obj_t *scr_previous_before_sos = NULL;
 static lv_obj_t *scr_voice = NULL;
+#if CONFIG_HEALTHSYNC_ENABLE_TOUCH_DIAGNOSTICS
+static lv_obj_t *touch_diag_screen = NULL;
+static lv_obj_t *touch_diag_readout = NULL;
+static lv_obj_t *touch_diag_marker = NULL;
+static bool touch_diag_contact_active;
+#endif
 
 static bool g_sos_initialized = false;
 static _Atomic ble_ui_state_t current_ble_state = BLE_UI_STATE_STOPPED;
@@ -76,6 +82,19 @@ static _Atomic bool time_format_24_hour = true;
 
 static void update_sos_ui(void);
 static void perform_return_navigation(void);
+
+static lv_coord_t touch_calibrate_y(uint16_t raw_y)
+{
+    // Invert the affine fit from the three repeated diagnostic target rows.
+    int32_t calibrated_y = ((int32_t)raw_y * 807 + 39446 + 500) / 1000;
+    if (calibrated_y < 0) {
+        calibrated_y = 0;
+    } else if (calibrated_y >= DISP_VER_RES) {
+        calibrated_y = DISP_VER_RES - 1;
+    }
+
+    return (lv_coord_t)calibrated_y;
+}
 
 static void load_display_settings(void)
 {
@@ -209,6 +228,40 @@ static void lvgl_touch_cb(
 
     if (err == ESP_OK && touch_count > 0) {
         last_touch_tick = xTaskGetTickCount();
+        lv_coord_t calibrated_y = touch_calibrate_y(touch_points[0].y);
+
+#if CONFIG_HEALTHSYNC_ENABLE_TOUCH_DIAGNOSTICS
+        // Log only the first sample of each contact to keep serial output readable.
+        if (!touch_diag_contact_active) {
+            ESP_LOGI(
+                TAG, "Touch diagnostic: raw x=%u y=%u, calibrated y=%d",
+                (unsigned)touch_points[0].x,
+                (unsigned)touch_points[0].y, (int)calibrated_y);
+            touch_diag_contact_active = true;
+        }
+
+        if (touch_diag_readout != NULL) {
+            lv_label_set_text_fmt(
+                touch_diag_readout, "Raw Y=%u  UI Y=%d",
+                (unsigned)touch_points[0].y, (int)calibrated_y);
+        }
+        if (touch_diag_marker != NULL) {
+            lv_coord_t marker_x = touch_points[0].x;
+            lv_coord_t marker_y = calibrated_y;
+            if (marker_x < 4) {
+                marker_x = 4;
+            } else if (marker_x > DISP_HOR_RES - 4) {
+                marker_x = DISP_HOR_RES - 4;
+            }
+            if (marker_y < 4) {
+                marker_y = 4;
+            } else if (marker_y > DISP_VER_RES - 4) {
+                marker_y = DISP_VER_RES - 4;
+            }
+            lv_obj_set_pos(touch_diag_marker, marker_x - 4, marker_y - 4);
+            lv_obj_clear_flag(touch_diag_marker, LV_OBJ_FLAG_HIDDEN);
+        }
+#endif
 
         if (display_is_off && !wake_touch_guard) {
             /* Consume the wake contact so it cannot activate a UI control. */
@@ -230,14 +283,85 @@ static void lvgl_touch_cb(
         }
 
         data->point.x = touch_points[0].x;
-        data->point.y = touch_points[0].y;
+        data->point.y = calibrated_y;
         data->state = LV_INDEV_STATE_PR;
     } else {
+#if CONFIG_HEALTHSYNC_ENABLE_TOUCH_DIAGNOSTICS
+        touch_diag_contact_active = false;
+#endif
         /* Permit normal interaction only after the waking finger is lifted. */
         wake_touch_guard = false;
         data->state = LV_INDEV_STATE_REL;
     }
 }
+
+#if CONFIG_HEALTHSYNC_ENABLE_TOUCH_DIAGNOSTICS
+static void touch_diag_create_target(lv_coord_t x, lv_coord_t y)
+{
+    lv_obj_t *target = lv_obj_create(touch_diag_screen);
+    lv_obj_remove_style_all(target);
+    lv_obj_set_size(target, 20, 20);
+    lv_obj_set_pos(target, x - 10, y - 10);
+    lv_obj_set_style_bg_color(target, lv_color_hex(0x00E5FF), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(target, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_border_width(target, 2, LV_PART_MAIN);
+    lv_obj_set_style_border_color(target, lv_color_white(), LV_PART_MAIN);
+    lv_obj_set_style_radius(target, LV_RADIUS_CIRCLE, LV_PART_MAIN);
+    lv_obj_clear_flag(target, LV_OBJ_FLAG_SCROLLABLE);
+}
+
+static void touch_diag_create_screen(void)
+{
+    static const lv_coord_t target_x[] = {48, 184, 320};
+    static const lv_coord_t target_y[] = {72, 224, 376};
+
+    touch_diag_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(
+        touch_diag_screen, lv_color_black(), LV_PART_MAIN);
+
+    touch_diag_readout = lv_label_create(touch_diag_screen);
+    lv_label_set_text(touch_diag_readout, "Raw Y=---  UI Y=---");
+    lv_obj_set_width(touch_diag_readout, DISP_HOR_RES);
+    lv_obj_set_style_text_color(
+        touch_diag_readout, lv_color_white(), LV_PART_MAIN);
+    lv_obj_set_style_text_font(
+        touch_diag_readout, &lv_font_montserrat_20, LV_PART_MAIN);
+    lv_obj_set_style_text_align(
+        touch_diag_readout, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
+    lv_obj_align(touch_diag_readout, LV_ALIGN_TOP_MID, 0, 8);
+
+    lv_obj_t *instructions = lv_label_create(touch_diag_screen);
+    lv_label_set_text(instructions, "Red dot shows corrected Y.");
+    lv_obj_set_width(instructions, DISP_HOR_RES - 8);
+    lv_obj_set_style_text_color(
+        instructions, lv_color_hex(0xA1A1AA), LV_PART_MAIN);
+    lv_obj_set_style_text_font(
+        instructions, &lv_font_montserrat_20, LV_PART_MAIN);
+    lv_obj_set_style_text_align(
+        instructions, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
+    lv_obj_align(instructions, LV_ALIGN_TOP_MID, 0, 36);
+
+    for (size_t row = 0; row < sizeof(target_y) / sizeof(target_y[0]); row++) {
+        for (size_t col = 0; col < sizeof(target_x) / sizeof(target_x[0]); col++) {
+            touch_diag_create_target(target_x[col], target_y[row]);
+        }
+    }
+
+    touch_diag_marker = lv_obj_create(touch_diag_screen);
+    lv_obj_remove_style_all(touch_diag_marker);
+    lv_obj_set_size(touch_diag_marker, 8, 8);
+    lv_obj_set_style_bg_color(
+        touch_diag_marker, lv_color_hex(0xFF2D55), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(touch_diag_marker, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_radius(
+        touch_diag_marker, LV_RADIUS_CIRCLE, LV_PART_MAIN);
+    lv_obj_add_flag(touch_diag_marker, LV_OBJ_FLAG_HIDDEN);
+
+    ESP_LOGI(
+        TAG,
+        "Touch diagnostic targets: X=48,184,320; Y=72,224,376");
+}
+#endif
 
 static void lvgl_tick_task(void *arg)
 {
@@ -606,8 +730,13 @@ esp_err_t ui_manager_init(i2c_master_bus_handle_t i2c_bus)
         &current_ble_state, memory_order_relaxed));
     ble_telemetry_set_state_callback(ble_telemetry_state_changed_cb);
 
+#if CONFIG_HEALTHSYNC_ENABLE_TOUCH_DIAGNOSTICS
+    touch_diag_create_screen();
+    lv_scr_load(touch_diag_screen);
+#else
     lv_scr_load(scr_home);
-    lv_obj_invalidate(scr_home);
+#endif
+    lv_obj_invalidate(lv_scr_act());
     lv_refr_now(NULL);
 
     ESP_LOGI(TAG, "UI manager initialized");
@@ -660,6 +789,11 @@ static void update_sos_ui(void)
 
 static bool display_timeout_is_exempt(lv_obj_t *screen)
 {
+#if CONFIG_HEALTHSYNC_ENABLE_TOUCH_DIAGNOSTICS
+    if (screen == touch_diag_screen) {
+        return true;
+    }
+#endif
     return screen == scr_ppg || screen == scr_temperature ||
         screen == scr_motion || screen == scr_sos || screen == scr_voice;
 }
@@ -674,8 +808,15 @@ void ui_manager_task_handler(void)
     lv_obj_t *current_screen = lv_scr_act();
     sensor_hub_set_sampling_active(current_screen != scr_ppg);
     sensor_hub_set_dashboard_active(current_screen == scr_home);
+    // Sensor detail screens keep the live BLE stream; other screens use snapshots.
+    sensor_hub_set_ble_streaming_screen_active(
+        current_screen == scr_ppg ||
+        current_screen == scr_temperature ||
+        current_screen == scr_motion);
 
+#if !CONFIG_HEALTHSYNC_ENABLE_TOUCH_DIAGNOSTICS
     update_sos_ui();
+#endif
 
     TickType_t now_ticks = xTaskGetTickCount();
     lv_obj_t *active_screen = lv_scr_act();

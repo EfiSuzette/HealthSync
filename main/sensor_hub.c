@@ -54,6 +54,7 @@ static sensor_readings_t g_latest_readings = {0};
 static _Atomic bool g_ppg_enabled_requested = false;
 static _Atomic bool g_sampling_active_requested = false;
 static _Atomic bool g_dashboard_active_requested = false;
+static _Atomic bool g_ble_streaming_screen_active = false;
 static bool g_ppg_enabled = false;
 static _Atomic bool g_temp_enabled_requested = false;
 static _Atomic uint_least8_t g_ppg_led_current_requested =
@@ -62,6 +63,7 @@ static uint8_t g_ppg_led_current_applied = MAX30102_DEFAULT_LED_CURRENT;
 
 #define DASHBOARD_MEASUREMENT_INTERVAL_MS 30000
 #define DASHBOARD_PPG_SESSION_MS         15000
+#define DASHBOARD_PPG_INITIAL_DELAY_MS   15000
 #define MAX30205_INITIAL_DELAY_MS        30000
 
 static esp_err_t max30205_init(i2c_master_bus_handle_t bus_handle)
@@ -214,6 +216,13 @@ void sensor_hub_set_temperature_enabled(bool enabled)
 {
     atomic_store_explicit(
         &g_temp_enabled_requested, enabled, memory_order_relaxed);
+}
+
+void sensor_hub_set_ble_streaming_screen_active(bool active)
+{
+    // The UI task publishes screen mode so sensor_task can choose BLE cadence safely.
+    atomic_store_explicit(
+        &g_ble_streaming_screen_active, active, memory_order_relaxed);
 }
 
 static esp_err_t qmi8658_init(i2c_master_bus_handle_t bus_handle)
@@ -418,12 +427,25 @@ static void sensor_task(void *arg)
             &g_sampling_active_requested, memory_order_relaxed);
         bool temperature_screen_active = atomic_load_explicit(
             &g_temp_enabled_requested, memory_order_relaxed);
+        bool ble_streaming_screen_active = atomic_load_explicit(
+            &g_ble_streaming_screen_active, memory_order_relaxed);
+        bool readings_snapshot_due = false;
 
+        bool initial_dashboard_session_due =
+            (now_tick - sensor_task_start_tick) >=
+                pdMS_TO_TICKS(DASHBOARD_PPG_INITIAL_DELAY_MS);
+        bool next_dashboard_session_due =
+            dashboard_session_started_once &&
+            (now_tick - dashboard_last_session_start) >=
+                pdMS_TO_TICKS(DASHBOARD_MEASUREMENT_INTERVAL_MS);
+
+        // Offset the first 15-second PPG session so it ends with the first
+        // 30-second temperature read and aligns later sessions to that cadence.
         if (sampling_active &&
             !dashboard_session_active &&
-            (!dashboard_session_started_once ||
-             (now_tick - dashboard_last_session_start) >=
-                 pdMS_TO_TICKS(DASHBOARD_MEASUREMENT_INTERVAL_MS))) {
+            ((!dashboard_session_started_once &&
+              initial_dashboard_session_due) ||
+             next_dashboard_session_due)) {
             dashboard_session_active = true;
             dashboard_session_started_once = true;
             dashboard_session_start = now_tick;
@@ -462,6 +484,7 @@ static void sensor_task(void *arg)
 
             last_temp_read_tick = now_tick;
             temp_read_started = true;
+            readings_snapshot_due = true;
 
             if (temperature_screen_active) {
                 ui_update_temperature(g_latest_readings.temp_c);
@@ -582,13 +605,18 @@ static void sensor_task(void *arg)
                 pdMS_TO_TICKS(DASHBOARD_PPG_SESSION_MS)) {
             dashboard_session_active = false;
             ui_update_dashboard_vitals(&g_latest_readings);
+            readings_snapshot_due = true;
         }
 
         tick_counter++;
 
-        // 3. Sub-sampled UI/BLE notification dispatch (~200 ms cadence)
+        // 3. Send the combined packet every ~200 ms on every screen so IMU
+        // telemetry stays live; measurement events add prompt vitals snapshots.
         if (tick_counter % 10 == 0) {
             ui_update_sensor_readings(&g_latest_readings);
+            ble_telemetry_notify_readings(&g_latest_readings);
+        } else if (!ble_streaming_screen_active && readings_snapshot_due) {
+            // Send immediately after the sensor event, even between UI refreshes.
             ble_telemetry_notify_readings(&g_latest_readings);
         }
 

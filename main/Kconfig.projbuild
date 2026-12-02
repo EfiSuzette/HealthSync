@@ -19,4 +19,11 @@ config HEALTHSYNC_ENABLE_MAX30205_DIAGNOSTICS
         Probe the MAX30205 address at startup checkpoints and periodically
         log whether it acknowledges.
 
+config HEALTHSYNC_ENABLE_TOUCH_DIAGNOSTICS
+    bool "Boot into touch coordinate diagnostics"
+    default n
+    help
+        Show a touch target grid at startup, display raw touch coordinates,
+        and log one coordinate sample per touch to the serial console.
+
 endmenu

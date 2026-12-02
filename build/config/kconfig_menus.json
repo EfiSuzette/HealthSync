@@ -6872,6 +6872,16 @@
                 "range": null,
                 "title": "Enable MAX30205 diagnostics",
                 "type": "bool"
+            },
+            {
+                "children": [],
+                "depends_on": null,
+                "help": "Show a touch target grid at startup, display raw touch coordinates,\nand log one coordinate sample per touch to the serial console.",
+                "id": "HEALTHSYNC_ENABLE_TOUCH_DIAGNOSTICS",
+                "name": "HEALTHSYNC_ENABLE_TOUCH_DIAGNOSTICS",
+                "range": null,
+                "title": "Boot into touch coordinate diagnostics",
+                "type": "bool"
             }
         ],
         "depends_on": null,

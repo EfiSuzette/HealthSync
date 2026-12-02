@@ -268,7 +268,8 @@ static lv_obj_t *create_brightness_step_button(
     ui_event_cb_t *callback_storage)
 {
     lv_obj_t *button = lv_btn_create(parent);
-    lv_obj_set_size(button, 96, 60);
+    // Keep adjustment controls at the same 70 px height as the other action buttons.
+    lv_obj_set_size(button, 96, 70);
     lv_obj_align(button, LV_ALIGN_TOP_MID, x_offset, y_offset);
     lv_obj_set_style_bg_color(
         button, lv_color_hex(0x30343A), LV_PART_MAIN);
@@ -419,6 +420,9 @@ lv_obj_t *ui_settings_create_datetime(
     lv_obj_align(time_title, LV_ALIGN_TOP_MID, 0, 28);
 
     lbl_current_date = lv_label_create(card);
+    lv_obj_set_width(lbl_current_date, 348);
+    lv_obj_set_style_text_align(
+        lbl_current_date, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
     lv_obj_set_style_text_color(
         lbl_current_date, lv_color_white(), LV_PART_MAIN);
     lv_obj_align(lbl_current_date, LV_ALIGN_TOP_MID, 0, 78);
@@ -443,8 +447,8 @@ lv_obj_t *ui_settings_create_datetime(
         card, "12-hour", -76, 244, &time_format_event_callback_storage);
     btn_time_format_24h = create_brightness_step_button(
         card, "24-hour", 76, 244, &time_format_event_callback_storage);
-    lv_obj_set_size(btn_time_format_12h, 142, 56);
-    lv_obj_set_size(btn_time_format_24h, 142, 56);
+    lv_obj_set_size(btn_time_format_12h, 142, 70);
+    lv_obj_set_size(btn_time_format_24h, 142, 70);
 
     ui_settings_set_datetime("--:--", "Date not set");
     ui_settings_set_time_format(initial_24_hour);

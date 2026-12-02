@@ -90,6 +90,12 @@ lv_obj_t *ui_sos_create(
     lv_obj_align(card, LV_ALIGN_TOP_MID, 0, 68);
     ui_components_apply_card_style(card);
     lv_obj_clear_flag(card, LV_OBJ_FLAG_SCROLLABLE);
+    // Flex layout keeps the vertical gaps consistent as SOS text changes.
+    lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(
+        card, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
+        LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_row(card, 16, LV_PART_MAIN);
 
     lbl_status = lv_label_create(card);
     lv_obj_set_width(lbl_status, 320);
@@ -99,10 +105,9 @@ lv_obj_t *ui_sos_create(
         lbl_status, lv_color_white(), LV_PART_MAIN);
     lv_obj_set_style_text_align(
         lbl_status, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
-    lv_obj_align(lbl_status, LV_ALIGN_TOP_MID, 0, 8);
 
     lbl_subtext = lv_label_create(card);
-    lv_obj_set_width(lbl_subtext, 312);
+    lv_obj_set_width(lbl_subtext, 320);
     lv_label_set_long_mode(lbl_subtext, LV_LABEL_LONG_WRAP);
     lv_label_set_text(
         lbl_subtext, "Tap ACTIVATE SOS to start an alert immediately.");
@@ -110,11 +115,9 @@ lv_obj_t *ui_sos_create(
         lbl_subtext, lv_color_hex(0x888899), LV_PART_MAIN);
     lv_obj_set_style_text_align(
         lbl_subtext, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
-    lv_obj_align(lbl_subtext, LV_ALIGN_TOP_MID, 0, 80);
 
     btn_primary = lv_btn_create(card);
-    lv_obj_set_size(btn_primary, 280, 64);
-    lv_obj_align(btn_primary, LV_ALIGN_TOP_MID, 0, 220);
+    lv_obj_set_size(btn_primary, 280, 70);
     lv_obj_set_style_bg_color(
         btn_primary, lv_color_hex(0x901A1E), LV_PART_MAIN);
     lv_obj_set_style_radius(btn_primary, 16, LV_PART_MAIN);
@@ -129,8 +132,7 @@ lv_obj_t *ui_sos_create(
     lv_obj_center(lbl_primary);
 
     btn_secondary = lv_btn_create(card);
-    lv_obj_set_size(btn_secondary, 280, 56);
-    lv_obj_align(btn_secondary, LV_ALIGN_TOP_MID, 0, 296);
+    lv_obj_set_size(btn_secondary, 280, 70);
     lv_obj_set_style_bg_color(
         btn_secondary, lv_color_hex(0x30D158), LV_PART_MAIN);
     lv_obj_set_style_radius(btn_secondary, 16, LV_PART_MAIN);

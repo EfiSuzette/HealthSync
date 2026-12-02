@@ -51,6 +51,7 @@ void sensor_hub_set_ppg_led_current(uint8_t current);
 void sensor_hub_set_sampling_active(bool active);
 void sensor_hub_set_dashboard_active(bool active);
 void sensor_hub_set_temperature_enabled(bool enabled);
+void sensor_hub_set_ble_streaming_screen_active(bool active);
 
 /**
  * @brief Reads up to MAX30102_MAX_BATCH_SAMPLES available chronological sample pairs from the MAX30102 FIFO.
