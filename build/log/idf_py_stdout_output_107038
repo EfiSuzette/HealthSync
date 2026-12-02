@@ -1,0 +1,89 @@
+Command: ninja all
+[0/1] Re-running CMake...
+-- Component directory /home/fsztt/esp-idf-v5.5.5/components/esp_blockdev does not contain a CMakeLists.txt file. No component will be added
+-- Component directory /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/components/XPowersLib does not contain a CMakeLists.txt file. No component will be added
+-- Minimal build - OFF
+-- Building ESP-IDF components for target esp32s3
+NOTICE: Using component placed at /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/components/waveshare__esp32_s3_touch_amoled_1_8 for dependency "waveshare/esp32_s3_touch_amoled_1_8", specified in /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/main/idf_component.yml
+NOTICE: Processing 17 dependencies:
+NOTICE: [1/17] espressif/cjson (1.7.19~2)
+NOTICE: [2/17] espressif/cmake_utilities (0.5.3)
+NOTICE: [3/17] espressif/dl_fft (0.8.0)
+NOTICE: [4/17] espressif/esp-dsp (1.8.0)
+NOTICE: [5/17] espressif/esp-sr (2.4.7)
+NOTICE: [6/17] espressif/esp_codec_dev (1.5.11)
+NOTICE: [7/17] espressif/esp_io_expander (1.2.1)
+NOTICE: [8/17] espressif/esp_io_expander_tca9554 (2.0.3)
+NOTICE: [9/17] espressif/esp_lcd_panel_io_additions (1.0.1~1)
+NOTICE: [10/17] espressif/esp_lcd_touch (1.2.1)
+NOTICE: [11/17] espressif/esp_lcd_touch_cst816s (1.1.2)
+NOTICE: [12/17] espressif/esp_lcd_touch_ft5x06 (1.1.1)
+NOTICE: [13/17] espressif/esp_lvgl_port (2.9.2)
+NOTICE: [14/17] lvgl/lvgl (8.4.0)
+NOTICE: [15/17] waveshare/esp32_s3_touch_amoled_1_8 (1.1.4) (/home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/components/waveshare__esp32_s3_touch_amoled_1_8)
+NOTICE: [16/17] waveshare/esp_lcd_sh8601 (2.0.0)
+NOTICE: [17/17] idf (5.5.5)
+-- CONFIG_ESP32P4_SELECTS_REV_LESS_V3 is 
+-- IDF_VERSION_MAJOR is 5
+-- IDF_VERSION_MINOR is 5
+-- IDF_VERSION_PATCH is 5
+-- TARGET_LIB_PATH is set to: esp32s3
+-- ESP-TEE is currently supported only on the esp32c6;esp32h2;esp32c5 SoCs
+-- Project sdkconfig file /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/sdkconfig
+-- Compiler supported targets: xtensa-esp-elf
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- USING O3
+-- App "HealthSync" version: 2c641d9-dirty
+-- Adding linker script /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/esp-idf/esp_system/ld/memory.ld
+-- Adding linker script /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/esp-idf/esp_system/ld/sections.ld.in
+-- Adding linker script /home/fsztt/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.ld
+-- Adding linker script /home/fsztt/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.api.ld
+-- Adding linker script /home/fsztt/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.bt_funcs.ld
+-- Adding linker script /home/fsztt/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.libgcc.ld
+-- Adding linker script /home/fsztt/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.wdt.ld
+-- Adding linker script /home/fsztt/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.version.ld
+-- Adding linker script /home/fsztt/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.ble_cca.ld
+-- Adding linker script /home/fsztt/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.ble_test.ld
+-- Adding linker script /home/fsztt/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.libc.ld
+-- Adding linker script /home/fsztt/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.newlib.ld
+-- Adding linker script /home/fsztt/esp-idf-v5.5.5/components/soc/esp32s3/ld/esp32s3.peripherals.ld
+-- LVGL version: 8.4.0
+-- ESP_LCD_PANEL_IO_ADDITIONS: 1.0.1
+-- ESP_LCD_SH8601: 2.0.0
+-- CONFIG_ESP32P4_SELECTS_REV_LESS_V3 is 
+-- IDF_VERSION_MAJOR is 5
+-- IDF_VERSION_MINOR is 5
+-- IDF_VERSION_PATCH is 5
+-- TARGET_LIB_PATH is set to: esp32s3
+-- Components: XPowersLib app_trace app_update bootloader bootloader_support bt cmock console cxx driver efuse esp-tls esp_adc esp_app_format esp_bootloader_format esp_coex esp_common esp_driver_ana_cmpr esp_driver_bitscrambler esp_driver_cam esp_driver_dac esp_driver_gpio esp_driver_gptimer esp_driver_i2c esp_driver_i2s esp_driver_isp esp_driver_jpeg esp_driver_ledc esp_driver_mcpwm esp_driver_parlio esp_driver_pcnt esp_driver_ppa esp_driver_rmt esp_driver_sdio esp_driver_sdm esp_driver_sdmmc esp_driver_sdspi esp_driver_spi esp_driver_touch_sens esp_driver_tsens esp_driver_twai esp_driver_uart esp_driver_usb_serial_jtag esp_eth esp_event esp_gdbstub esp_hal_ieee802154 esp_hid esp_http_client esp_http_server esp_https_ota esp_https_server esp_hw_support esp_lcd esp_local_ctrl esp_mm esp_netif esp_netif_stack esp_partition esp_phy esp_pm esp_psram esp_ringbuf esp_rom esp_security esp_system esp_timer esp_vfs_console esp_wifi espcoredump espressif__cjson espressif__cmake_utilities espressif__dl_fft espressif__esp-dsp espressif__esp-sr espressif__esp_codec_dev espressif__esp_io_expander espressif__esp_io_expander_tca9554 espressif__esp_lcd_panel_io_additions espressif__esp_lcd_touch espressif__esp_lcd_touch_cst816s espressif__esp_lcd_touch_ft5x06 espressif__esp_lvgl_port esptool_py fatfs freertos hal heap http_parser idf_test ieee802154 json log lvgl__lvgl lwip main mbedtls mqtt newlib nvs_flash nvs_sec_provider openthread partition_table perfmon protobuf-c protocomm pthread rt sdmmc soc spi_flash spiffs tcp_transport touch_element ulp unity usb vfs waveshare__esp32_s3_touch_amoled_1_8 waveshare__esp_lcd_sh8601 wear_levelling wifi_provisioning wpa_supplicant xtensa
+-- Component paths: /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/examples/esp-idf/90_axp2101_pmu/components/XPowersLib /home/fsztt/esp-idf-v5.5.5/components/app_trace /home/fsztt/esp-idf-v5.5.5/components/app_update /home/fsztt/esp-idf-v5.5.5/components/bootloader /home/fsztt/esp-idf-v5.5.5/components/bootloader_support /home/fsztt/esp-idf-v5.5.5/components/bt /home/fsztt/esp-idf-v5.5.5/components/cmock /home/fsztt/esp-idf-v5.5.5/components/console /home/fsztt/esp-idf-v5.5.5/components/cxx /home/fsztt/esp-idf-v5.5.5/components/driver /home/fsztt/esp-idf-v5.5.5/components/efuse /home/fsztt/esp-idf-v5.5.5/components/esp-tls /home/fsztt/esp-idf-v5.5.5/components/esp_adc /home/fsztt/esp-idf-v5.5.5/components/esp_app_format /home/fsztt/esp-idf-v5.5.5/components/esp_bootloader_format /home/fsztt/esp-idf-v5.5.5/components/esp_coex /home/fsztt/esp-idf-v5.5.5/components/esp_common /home/fsztt/esp-idf-v5.5.5/components/esp_driver_ana_cmpr /home/fsztt/esp-idf-v5.5.5/components/esp_driver_bitscrambler /home/fsztt/esp-idf-v5.5.5/components/esp_driver_cam /home/fsztt/esp-idf-v5.5.5/components/esp_driver_dac /home/fsztt/esp-idf-v5.5.5/components/esp_driver_gpio /home/fsztt/esp-idf-v5.5.5/components/esp_driver_gptimer /home/fsztt/esp-idf-v5.5.5/components/esp_driver_i2c /home/fsztt/esp-idf-v5.5.5/components/esp_driver_i2s /home/fsztt/esp-idf-v5.5.5/components/esp_driver_isp /home/fsztt/esp-idf-v5.5.5/components/esp_driver_jpeg /home/fsztt/esp-idf-v5.5.5/components/esp_driver_ledc /home/fsztt/esp-idf-v5.5.5/components/esp_driver_mcpwm /home/fsztt/esp-idf-v5.5.5/components/esp_driver_parlio /home/fsztt/esp-idf-v5.5.5/components/esp_driver_pcnt /home/fsztt/esp-idf-v5.5.5/components/esp_driver_ppa /home/fsztt/esp-idf-v5.5.5/components/esp_driver_rmt /home/fsztt/esp-idf-v5.5.5/components/esp_driver_sdio /home/fsztt/esp-idf-v5.5.5/components/esp_driver_sdm /home/fsztt/esp-idf-v5.5.5/components/esp_driver_sdmmc /home/fsztt/esp-idf-v5.5.5/components/esp_driver_sdspi /home/fsztt/esp-idf-v5.5.5/components/esp_driver_spi /home/fsztt/esp-idf-v5.5.5/components/esp_driver_touch_sens /home/fsztt/esp-idf-v5.5.5/components/esp_driver_tsens /home/fsztt/esp-idf-v5.5.5/components/esp_driver_twai /home/fsztt/esp-idf-v5.5.5/components/esp_driver_uart /home/fsztt/esp-idf-v5.5.5/components/esp_driver_usb_serial_jtag /home/fsztt/esp-idf-v5.5.5/components/esp_eth /home/fsztt/esp-idf-v5.5.5/components/esp_event /home/fsztt/esp-idf-v5.5.5/components/esp_gdbstub /home/fsztt/esp-idf-v5.5.5/components/esp_hal_ieee802154 /home/fsztt/esp-idf-v5.5.5/components/esp_hid /home/fsztt/esp-idf-v5.5.5/components/esp_http_client /home/fsztt/esp-idf-v5.5.5/components/esp_http_server /home/fsztt/esp-idf-v5.5.5/components/esp_https_ota /home/fsztt/esp-idf-v5.5.5/components/esp_https_server /home/fsztt/esp-idf-v5.5.5/components/esp_hw_support /home/fsztt/esp-idf-v5.5.5/components/esp_lcd /home/fsztt/esp-idf-v5.5.5/components/esp_local_ctrl /home/fsztt/esp-idf-v5.5.5/components/esp_mm /home/fsztt/esp-idf-v5.5.5/components/esp_netif /home/fsztt/esp-idf-v5.5.5/components/esp_netif_stack /home/fsztt/esp-idf-v5.5.5/components/esp_partition /home/fsztt/esp-idf-v5.5.5/components/esp_phy /home/fsztt/esp-idf-v5.5.5/components/esp_pm /home/fsztt/esp-idf-v5.5.5/components/esp_psram /home/fsztt/esp-idf-v5.5.5/components/esp_ringbuf /home/fsztt/esp-idf-v5.5.5/components/esp_rom /home/fsztt/esp-idf-v5.5.5/components/esp_security /home/fsztt/esp-idf-v5.5.5/components/esp_system /home/fsztt/esp-idf-v5.5.5/components/esp_timer /home/fsztt/esp-idf-v5.5.5/components/esp_vfs_console /home/fsztt/esp-idf-v5.5.5/components/esp_wifi /home/fsztt/esp-idf-v5.5.5/components/espcoredump /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/managed_components/espressif__cjson /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/managed_components/espressif__cmake_utilities /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/managed_components/espressif__dl_fft /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/managed_components/espressif__esp-dsp /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/managed_components/espressif__esp-sr /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/managed_components/espressif__esp_codec_dev /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/managed_components/espressif__esp_io_expander /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/managed_components/espressif__esp_io_expander_tca9554 /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/managed_components/espressif__esp_lcd_panel_io_additions /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/managed_components/espressif__esp_lcd_touch /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/managed_components/espressif__esp_lcd_touch_cst816s /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/managed_components/espressif__esp_lcd_touch_ft5x06 /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/managed_components/espressif__esp_lvgl_port /home/fsztt/esp-idf-v5.5.5/components/esptool_py /home/fsztt/esp-idf-v5.5.5/components/fatfs /home/fsztt/esp-idf-v5.5.5/components/freertos /home/fsztt/esp-idf-v5.5.5/components/hal /home/fsztt/esp-idf-v5.5.5/components/heap /home/fsztt/esp-idf-v5.5.5/components/http_parser /home/fsztt/esp-idf-v5.5.5/components/idf_test /home/fsztt/esp-idf-v5.5.5/components/ieee802154 /home/fsztt/esp-idf-v5.5.5/components/json /home/fsztt/esp-idf-v5.5.5/components/log /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/managed_components/lvgl__lvgl /home/fsztt/esp-idf-v5.5.5/components/lwip /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/main /home/fsztt/esp-idf-v5.5.5/components/mbedtls /home/fsztt/esp-idf-v5.5.5/components/mqtt /home/fsztt/esp-idf-v5.5.5/components/newlib /home/fsztt/esp-idf-v5.5.5/components/nvs_flash /home/fsztt/esp-idf-v5.5.5/components/nvs_sec_provider /home/fsztt/esp-idf-v5.5.5/components/openthread /home/fsztt/esp-idf-v5.5.5/components/partition_table /home/fsztt/esp-idf-v5.5.5/components/perfmon /home/fsztt/esp-idf-v5.5.5/components/protobuf-c /home/fsztt/esp-idf-v5.5.5/components/protocomm /home/fsztt/esp-idf-v5.5.5/components/pthread /home/fsztt/esp-idf-v5.5.5/components/rt /home/fsztt/esp-idf-v5.5.5/components/sdmmc /home/fsztt/esp-idf-v5.5.5/components/soc /home/fsztt/esp-idf-v5.5.5/components/spi_flash /home/fsztt/esp-idf-v5.5.5/components/spiffs /home/fsztt/esp-idf-v5.5.5/components/tcp_transport /home/fsztt/esp-idf-v5.5.5/components/touch_element /home/fsztt/esp-idf-v5.5.5/components/ulp /home/fsztt/esp-idf-v5.5.5/components/unity /home/fsztt/esp-idf-v5.5.5/components/usb /home/fsztt/esp-idf-v5.5.5/components/vfs /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/components/waveshare__esp32_s3_touch_amoled_1_8 /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/managed_components/waveshare__esp_lcd_sh8601 /home/fsztt/esp-idf-v5.5.5/components/wear_levelling /home/fsztt/esp-idf-v5.5.5/components/wifi_provisioning /home/fsztt/esp-idf-v5.5.5/components/wpa_supplicant /home/fsztt/esp-idf-v5.5.5/components/xtensa
+-- Configuring done (7.0s)
+-- Generating done (0.6s)
+-- Build files have been written to: /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build
+[1/13] Building C object esp-idf/esp_app_format/CMakeFiles/__idf_esp_app_format.dir/esp_app_desc.c.obj
+[2/13] Performing build step for 'bootloader'
+[1/1] cd /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/bootloader/esp-idf/esptool_py && /home/fsztt/.espressif/python_env/idf5.5_py3.14_env/bin/python /home/fsztt/esp-idf-v5.5.5/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/bootloader/bootloader.bin
+Bootloader binary size 0x5160 bytes. 0x2ea0 bytes (36%) free.
+[3/13] No install step for 'bootloader'
+[4/13] Linking C static library esp-idf/esp_app_format/libesp_app_format.a
+[5/13] Completed 'bootloader'
+[6/13] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/ui/ui_home.c.obj
+[7/13] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/ui/ui_manager.c.obj
+[8/13] Linking C static library esp-idf/main/libmain.a
+[9/13] Generating esp-idf/esp_system/ld/sections.ld
+[10/13] Linking CXX executable HealthSync.elf
+[11/13] Generating binary image from built executable
+esptool.py v4.14.0
+Creating esp32s3 image...
+Merged 2 ELF sections
+Successfully created esp32s3 image.
+Generated /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/HealthSync.bin
+[12/13] cd /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/esp-idf/esptool_py && /home/fsztt/.espressif/python_env/idf5.5_py3.14_env/bin/python /home/fsztt/esp-idf-v5.5.5/components/partition_table/check_sizes.py --offset 0x8000 partition --type app /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/partition_table/partition-table.bin /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/HealthSync.bin
+HealthSync.bin binary size 0x1047c0 bytes. Smallest app partition is 0x200000 bytes. 0xfb840 bytes (49%) free.

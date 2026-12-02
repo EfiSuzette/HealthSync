@@ -15,10 +15,22 @@ static lv_obj_t *lbl_secondary = NULL;
 
 static ui_action_cb_t refresh_ui = NULL;
 static ui_action_cb_t return_from_sos = NULL;
+static bool sos_gesture_seen;
+
+static void sos_gesture_guard_cb(lv_event_t *event)
+{
+    if (lv_event_get_code(event) == LV_EVENT_GESTURE) {
+        sos_gesture_seen = true;
+    }
+}
 
 static void sos_primary_button_cb(lv_event_t *event)
 {
-    if (lv_event_get_code(event) != LV_EVENT_CLICKED) {
+    if (lv_event_get_code(event) == LV_EVENT_PRESSED) {
+        sos_gesture_seen = false;
+        return;
+    }
+    if (lv_event_get_code(event) != LV_EVENT_CLICKED || sos_gesture_seen) {
         return;
     }
 
@@ -48,7 +60,11 @@ static void sos_primary_button_cb(lv_event_t *event)
 
 static void sos_secondary_button_cb(lv_event_t *event)
 {
-    if (lv_event_get_code(event) != LV_EVENT_CLICKED) {
+    if (lv_event_get_code(event) == LV_EVENT_PRESSED) {
+        sos_gesture_seen = false;
+        return;
+    }
+    if (lv_event_get_code(event) != LV_EVENT_CLICKED || sos_gesture_seen) {
         return;
     }
 
@@ -78,6 +94,9 @@ lv_obj_t *ui_sos_create(
     lv_obj_t *screen = lv_obj_create(NULL);
     lv_obj_set_style_bg_color(screen, lv_color_black(), LV_PART_MAIN);
 
+    // Suppress alert-button actions when a contact becomes a navigation swipe.
+    lv_obj_add_event_cb(
+        screen, sos_gesture_guard_cb, LV_EVENT_GESTURE, NULL);
     if (gesture_back_callback != NULL) {
         lv_obj_add_event_cb(
             screen, gesture_back_callback, LV_EVENT_GESTURE, NULL);
@@ -122,6 +141,9 @@ lv_obj_t *ui_sos_create(
         btn_primary, lv_color_hex(0x901A1E), LV_PART_MAIN);
     lv_obj_set_style_radius(btn_primary, 16, LV_PART_MAIN);
     lv_obj_set_style_shadow_width(btn_primary, 0, LV_PART_MAIN);
+    lv_obj_add_flag(btn_primary, LV_OBJ_FLAG_GESTURE_BUBBLE);
+    lv_obj_add_event_cb(
+        btn_primary, sos_primary_button_cb, LV_EVENT_PRESSED, NULL);
     lv_obj_add_event_cb(
         btn_primary, sos_primary_button_cb, LV_EVENT_CLICKED, NULL);
 
@@ -137,6 +159,9 @@ lv_obj_t *ui_sos_create(
         btn_secondary, lv_color_hex(0x30D158), LV_PART_MAIN);
     lv_obj_set_style_radius(btn_secondary, 16, LV_PART_MAIN);
     lv_obj_set_style_shadow_width(btn_secondary, 0, LV_PART_MAIN);
+    lv_obj_add_flag(btn_secondary, LV_OBJ_FLAG_GESTURE_BUBBLE);
+    lv_obj_add_event_cb(
+        btn_secondary, sos_secondary_button_cb, LV_EVENT_PRESSED, NULL);
     lv_obj_add_event_cb(
         btn_secondary, sos_secondary_button_cb, LV_EVENT_CLICKED, NULL);
 

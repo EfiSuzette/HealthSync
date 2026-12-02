@@ -462,14 +462,27 @@ static void nav_to_temperature_cb(lv_event_t *event)
 
 static void nav_to_sos_cb(lv_event_t *event)
 {
-    if (lv_event_get_code(event) != LV_EVENT_CLICKED ||
-        !g_sos_initialized) {
+    if (!g_sos_initialized) {
         return;
     }
 
+    if (lv_event_get_code(event) == LV_EVENT_GESTURE) {
+        if (lv_indev_get_gesture_dir(lv_indev_get_act()) != LV_DIR_RIGHT) {
+            return;
+        }
+    } else if (lv_event_get_code(event) != LV_EVENT_CLICKED) {
+        return;
+    }
+
+    // Remember the entry screen so the SOS back gesture can match its origin.
     scr_previous_before_sos = lv_scr_act();
+    // Home's right swipe opens SOS from the left; Apps tile taps keep the default transition.
     lv_scr_load_anim(
-        scr_sos, LV_SCR_LOAD_ANIM_MOVE_LEFT, 200, 0, false);
+        scr_sos,
+        (lv_event_get_code(event) == LV_EVENT_GESTURE)
+            ? LV_SCR_LOAD_ANIM_MOVE_RIGHT
+            : LV_SCR_LOAD_ANIM_MOVE_LEFT,
+        200, 0, false);
 }
 
 static void nav_to_voice_cb(lv_event_t *event)
@@ -493,9 +506,12 @@ static void perform_return_navigation(void)
         (scr_previous_before_sos != NULL)
             ? scr_previous_before_sos
             : scr_home;
-
     lv_scr_load_anim(
-        target, LV_SCR_LOAD_ANIM_MOVE_RIGHT, 200, 0, false);
+        target,
+        (target == scr_home) ? LV_SCR_LOAD_ANIM_MOVE_LEFT
+                             : LV_SCR_LOAD_ANIM_MOVE_RIGHT,
+        200, 0, false);
+
     scr_previous_before_sos = NULL;
 }
 
@@ -508,10 +524,20 @@ static void gesture_back_cb(lv_event_t *event)
     lv_dir_t direction =
         lv_indev_get_gesture_dir(lv_indev_get_act());
 
-    if (direction == LV_DIR_RIGHT) {
-        if (lv_scr_act() == scr_sos) {
+    if (lv_scr_act() == scr_sos) {
+        // Keep an active alert on screen until RESET ALERT is tapped.
+        if (sos_get_state() == SOS_STATE_ACTIVE) {
+            return;
+        }
+
+        // Home opens SOS with a right swipe, so return with the opposite swipe.
+        lv_dir_t sos_return_direction =
+            (scr_previous_before_sos == scr_home) ? LV_DIR_LEFT : LV_DIR_RIGHT;
+        if (direction == sos_return_direction) {
             perform_return_navigation();
-        } else if (lv_scr_act() == scr_settings_bluetooth ||
+        }
+    } else if (direction == LV_DIR_RIGHT) {
+        if (lv_scr_act() == scr_settings_bluetooth ||
                    lv_scr_act() == scr_settings_display ||
                    lv_scr_act() == scr_settings_datetime ||
                    lv_scr_act() == scr_settings_info) {

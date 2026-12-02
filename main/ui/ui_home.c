@@ -23,6 +23,26 @@ static lv_obj_t *lbl_time_colon = NULL;
 static lv_obj_t *lbl_time_minute = NULL;
 static lv_obj_t *lbl_time_period = NULL;
 static lv_obj_t *lbl_date = NULL;
+static bool home_gesture_seen;
+static ui_event_cb_t home_settings_callback;
+
+static void home_gesture_guard_cb(lv_event_t *event)
+{
+    if (lv_event_get_code(event) == LV_EVENT_GESTURE) {
+        home_gesture_seen = true;
+    }
+}
+
+static void home_settings_button_cb(lv_event_t *event)
+{
+    lv_event_code_t code = lv_event_get_code(event);
+    if (code == LV_EVENT_PRESSED) {
+        home_gesture_seen = false;
+    } else if (code == LV_EVENT_CLICKED && !home_gesture_seen &&
+               home_settings_callback != NULL) {
+        home_settings_callback(event);
+    }
+}
 
 static lv_obj_t *create_metric_card(
     lv_obj_t *screen,
@@ -76,9 +96,16 @@ lv_obj_t *ui_home_create(const ui_home_navigation_t *navigation)
     lv_obj_set_style_bg_color(screen, lv_color_black(), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
 
+    // Record swipes before navigation callbacks so a swipe cannot also click Settings.
+    lv_obj_add_event_cb(
+        screen, home_gesture_guard_cb, LV_EVENT_GESTURE, NULL);
     if (navigation->open_apps != NULL) {
         lv_obj_add_event_cb(
             screen, navigation->open_apps, LV_EVENT_GESTURE, NULL);
+    }
+    if (navigation->open_sos != NULL) {
+        lv_obj_add_event_cb(
+            screen, navigation->open_sos, LV_EVENT_GESTURE, NULL);
     }
 
     /* Keep the dashboard's Settings tap target while removing its visible pill. */
@@ -90,8 +117,11 @@ lv_obj_t *ui_home_create(const ui_home_navigation_t *navigation)
     lv_obj_add_flag(top_bar, LV_OBJ_FLAG_GESTURE_BUBBLE);
 
     if (navigation->open_settings != NULL) {
+        home_settings_callback = navigation->open_settings;
         lv_obj_add_event_cb(
-            top_bar, navigation->open_settings, LV_EVENT_CLICKED, NULL);
+            top_bar, home_settings_button_cb, LV_EVENT_PRESSED, NULL);
+        lv_obj_add_event_cb(
+            top_bar, home_settings_button_cb, LV_EVENT_CLICKED, NULL);
     }
 
     lv_obj_t *status_group = lv_obj_create(top_bar);

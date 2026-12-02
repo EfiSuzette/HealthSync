@@ -1,5 +1,6 @@
 #include "ui_ppg.h"
 
+#include <stdbool.h>
 #include <stdatomic.h>
 #include <stdint.h>
 
@@ -17,6 +18,7 @@ static lv_chart_series_t *chart_series = NULL;
 static lv_obj_t *lbl_led_current = NULL;
 static uint8_t led_current = 0xB4;
 static float ppg_ac_envelope = 64.0f;
+static bool ppg_gesture_seen;
 
 static uint32_t ppg_ring[PPG_RING_BUF_SIZE];
 static _Atomic uint32_t ppg_head = 0;
@@ -58,6 +60,14 @@ static float median3(float a, float b, float c)
 
 static void ppg_led_button_cb(lv_event_t *event)
 {
+    if (lv_event_get_code(event) == LV_EVENT_PRESSED) {
+        ppg_gesture_seen = false;
+        return;
+    }
+    if (lv_event_get_code(event) != LV_EVENT_CLICKED || ppg_gesture_seen) {
+        return;
+    }
+
     int direction = (int)(intptr_t)lv_event_get_user_data(event);
     int next = (int)led_current + direction * PPG_LED_CURRENT_STEP;
     if (next < 0) next = 0;
@@ -66,6 +76,13 @@ static void ppg_led_button_cb(lv_event_t *event)
     led_current = (uint8_t)next;
     sensor_hub_set_ppg_led_current(led_current);
     update_led_current_label();
+}
+
+static void ppg_gesture_guard_cb(lv_event_t *event)
+{
+    if (lv_event_get_code(event) == LV_EVENT_GESTURE) {
+        ppg_gesture_seen = true;
+    }
 }
 
 static void ppg_screen_event_cb(lv_event_t *event)
@@ -108,6 +125,8 @@ static lv_obj_t *create_led_button(
     lv_obj_set_style_radius(button, 12, LV_PART_MAIN);
     lv_obj_set_style_shadow_width(button, 0, LV_PART_MAIN);
     lv_obj_add_flag(button, LV_OBJ_FLAG_GESTURE_BUBBLE);
+    lv_obj_add_event_cb(button, ppg_led_button_cb, LV_EVENT_PRESSED,
+                        (void *)(intptr_t)direction);
     lv_obj_add_event_cb(button, ppg_led_button_cb, LV_EVENT_CLICKED,
                         (void *)(intptr_t)direction);
 
@@ -124,6 +143,9 @@ lv_obj_t *ui_ppg_create(
     lv_obj_t *screen = lv_obj_create(NULL);
     lv_obj_set_style_bg_color(screen, lv_color_black(), LV_PART_MAIN);
 
+    // Suppress LED-control clicks when the same contact is recognized as a swipe.
+    lv_obj_add_event_cb(
+        screen, ppg_gesture_guard_cb, LV_EVENT_GESTURE, NULL);
     if (gesture_back_callback != NULL) {
         lv_obj_add_event_cb(
             screen, gesture_back_callback, LV_EVENT_GESTURE, NULL);
