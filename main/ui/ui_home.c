@@ -113,6 +113,7 @@ lv_obj_t *ui_home_create(const ui_home_navigation_t *navigation)
     lv_obj_remove_style_all(top_bar);
     lv_obj_set_size(top_bar, 344, 44);
     lv_obj_align(top_bar, LV_ALIGN_TOP_MID, 0, HEADER_TOP_OFFSET);
+    lv_obj_set_ext_click_area(top_bar, 12);
     lv_obj_set_style_bg_opa(top_bar, LV_OPA_TRANSP, LV_PART_MAIN);
     lv_obj_add_flag(top_bar, LV_OBJ_FLAG_GESTURE_BUBBLE);
 
