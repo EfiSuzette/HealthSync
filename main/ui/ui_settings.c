@@ -6,6 +6,8 @@
 #include "lvgl.h"
 #include "ui_components.h"
 
+LV_IMG_DECLARE(healthsync_logo);
+
 #define SETTINGS_ROW_WIDTH 344
 #define SETTINGS_ROW_HEIGHT 76
 #define BRIGHTNESS_STEP_PERCENT 5
@@ -466,13 +468,12 @@ lv_obj_t *ui_settings_create_device_info(
     ui_components_apply_card_style(card);
     lv_obj_clear_flag(card, LV_OBJ_FLAG_SCROLLABLE);
 
-    lv_obj_t *name = lv_label_create(card);
-    lv_label_set_text(name, "HealthSync Watch");
-    lv_obj_set_width(name, 348);
-    lv_label_set_long_mode(name, LV_LABEL_LONG_WRAP);
-    lv_obj_set_style_text_color(name, lv_color_white(), LV_PART_MAIN);
-    lv_obj_set_style_text_align(name, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
-    lv_obj_align(name, LV_ALIGN_TOP_MID, 0, 30);
+    lv_obj_t *logo = lv_img_create(card);
+    lv_img_set_src(logo, &healthsync_logo);
+    // Scale the 398x320 source proportionally to fit inside the 344px card.
+    lv_img_set_pivot(logo, 199, 0);
+    lv_img_set_zoom(logo, 154);
+    lv_obj_align(logo, LV_ALIGN_TOP_MID, 0, 24);
 
     lv_obj_t *version_label = lv_label_create(card);
     lv_label_set_text_fmt(version_label, "Version %s", version ? version : "unknown");
@@ -482,7 +483,7 @@ lv_obj_t *ui_settings_create_device_info(
         version_label, lv_color_hex(0xA1A1AA), LV_PART_MAIN);
     lv_obj_set_style_text_align(
         version_label, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
-    lv_obj_align(version_label, LV_ALIGN_TOP_MID, 0, 80);
+    lv_obj_align(version_label, LV_ALIGN_TOP_MID, 0, 240);
 
     return screen;
 }

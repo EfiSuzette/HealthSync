@@ -14,6 +14,7 @@ idf_component_register(
         "ui/ui_components.c"
         "ui/ui_apps.c"
         "ui/ui_home.c"
+        "ui/healthsync_logo.c"
         "ui/ui_settings.c"
         "ui/ui_ppg.c"
         "ui/ui_temperature.c"
