@@ -1,4 +1,5 @@
 #include "sos_manager.h"
+#include "sos_audio.h"
 #include "sensor_hub.h"
 #include "ble_telemetry.h"
 #include "esp_log.h"
@@ -394,8 +395,10 @@ static void sos_task(void *pvParameters)
 
             if (previous_state != current_state) {
                 if (current_state == SOS_STATE_ACTIVE) {
+                    sos_audio_set_active(true);
                     ble_telemetry_notify_sos_status(true);
                 } else if (previous_state == SOS_STATE_ACTIVE) {
+                    sos_audio_set_active(false);
                     ble_telemetry_notify_sos_status(false);
                 }
             }
@@ -428,6 +431,12 @@ esp_err_t sos_manager_init(void)
     g_countdown_timer_ms = 0;
     g_unhandled_timer_ms = 0;
     reset_fall_detector();
+
+    esp_err_t audio_err = sos_audio_init();
+    if (audio_err != ESP_OK) {
+        // SOS state and BLE alerts remain available if speaker setup fails.
+        ESP_LOGW(TAG, "SOS audio unavailable: %s", esp_err_to_name(audio_err));
+    }
 
     BaseType_t ret = xTaskCreate(
         sos_task,

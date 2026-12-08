@@ -15,6 +15,8 @@ typedef struct {
 } app_tile_t;
 
 #define APP_TILE_COUNT 6
+#define APP_TILE_HEIGHT 136
+#define APP_TILE_ROW_SPACING 150
 
 static bool apps_gesture_seen;
 static ui_event_cb_t app_tile_callbacks[APP_TILE_COUNT];
@@ -51,7 +53,7 @@ static void create_app_tile(
     lv_coord_t y)
 {
     lv_obj_t *button = lv_btn_create(screen);
-    lv_obj_set_size(button, 112, 124);
+    lv_obj_set_size(button, 112, APP_TILE_HEIGHT);
     lv_obj_set_pos(button, x, y);
     lv_obj_set_style_bg_color(
         button, lv_color_hex(0x12141A), LV_PART_MAIN);
@@ -70,6 +72,10 @@ static void create_app_tile(
     lv_label_set_text(icon, tile->symbol);
     if (tile->symbol_font != NULL) {
         lv_obj_set_style_text_font(icon, tile->symbol_font, LV_PART_MAIN);
+    } else {
+        // LVGL's built-in symbols have a matching 32 px glyph set enabled.
+        lv_obj_set_style_text_font(
+            icon, &lv_font_montserrat_32, LV_PART_MAIN);
     }
     lv_obj_set_style_text_color(icon, tile->color, LV_PART_MAIN);
     lv_obj_align(icon, LV_ALIGN_TOP_MID, 0, 12);
@@ -104,12 +110,12 @@ lv_obj_t *ui_apps_create(
 
     const app_tile_t tiles[] = {
         {
-            "PPG", UI_SYMBOL_HEART, &lv_fontawesome_watch_26,
+            "PPG", UI_SYMBOL_HEART, &lv_fontawesome_watch_32,
             lv_color_hex(0xFF3B30),
             navigation->open_ppg
         },
         {
-            "TEMP", UI_SYMBOL_TEMP_EMPTY, &lv_fontawesome_watch_26,
+            "TEMP", UI_SYMBOL_TEMP_EMPTY, &lv_fontawesome_watch_32,
             lv_color_hex(0xFF9500),
             navigation->open_temperature
         },
@@ -122,7 +128,7 @@ lv_obj_t *ui_apps_create(
             navigation->open_sos
         },
         {
-            "VOICE", UI_SYMBOL_MICROPHONE, &lv_fontawesome_watch_26,
+            "VOICE", UI_SYMBOL_MICROPHONE, &lv_fontawesome_watch_32,
             lv_color_hex(0xBF9BFF),
             navigation->open_voice
         },
@@ -143,7 +149,7 @@ lv_obj_t *ui_apps_create(
             &tiles[i],
             i,
             8 + column * 120,
-            82 + row * 138);
+            82 + row * APP_TILE_ROW_SPACING);
     }
 
     return screen;

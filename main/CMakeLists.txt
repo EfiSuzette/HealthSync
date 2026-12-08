@@ -3,6 +3,7 @@ idf_component_register(
         "main.c"
         "battery_monitor.cpp"
         "lv_fontawesome_watch_26.c"
+        "lv_fontawesome_watch_32.c"
         "rtc_pcf85063.c"
         "board_power.c"
         "sensor_hub.c"
@@ -20,6 +21,7 @@ idf_component_register(
         "ui/ui_sos.c"
         "ui/ui_voice.c"
         "sos_manager.c"
+        "sos_audio.c"
         "ble_telemetry.c"
         "sensor_monitor.c"
         "imu_monitor.c"
@@ -39,5 +41,6 @@ idf_component_register(
         bt
         waveshare__esp32_s3_touch_amoled_1_8
         esp-sr
+        esp_codec_dev
         XPowersLib
 )

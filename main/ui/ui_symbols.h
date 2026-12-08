@@ -4,6 +4,7 @@
 #include "lvgl.h"
 
 LV_FONT_DECLARE(lv_fontawesome_watch_26);
+LV_FONT_DECLARE(lv_fontawesome_watch_32);
 
 /* UTF-8 escapes keep the private-use glyphs independent of source-file encoding. */
 #define UI_SYMBOL_MICROPHONE "\xEF\x84\xB0"
