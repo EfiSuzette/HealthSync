@@ -112,8 +112,10 @@ lv_obj_t *ui_sos_create(
     // Flex layout keeps the vertical gaps consistent as SOS text changes.
     lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(
-        card, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
+        card, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
         LV_FLEX_ALIGN_CENTER);
+    // Match PPG: place the first label 25 px below the top bar.
+    lv_obj_set_style_pad_top(card, 20, LV_PART_MAIN);
     lv_obj_set_style_pad_row(card, 16, LV_PART_MAIN);
 
     lbl_status = lv_label_create(card);

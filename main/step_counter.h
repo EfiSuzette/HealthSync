@@ -28,7 +28,8 @@ void step_counter_init(void);
  * @param az Accelerometer Z reading in g
  * @return true if a new step was detected on this sample, false otherwise
  */
-bool step_counter_process_sample(float ax, float ay, float az);
+bool step_counter_process_sample(float ax, float ay, float az,
+                                 float gx, float gy, float gz);
 
 /**
  * @brief Get the current cumulative step count.

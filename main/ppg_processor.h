@@ -12,6 +12,7 @@ typedef enum {
     PPG_SPO2_DIAG_WEAK_PULSE,
     PPG_SPO2_DIAG_RATIO_RANGE,
     PPG_SPO2_DIAG_RESULT_RANGE,
+    PPG_SPO2_DIAG_COLLECTING,
 } ppg_spo2_diag_reason_t;
 
 typedef struct {
@@ -20,6 +21,7 @@ typedef struct {
     uint32_t red_acdc_ppm;
     uint32_t ir_acdc_ppm;
     uint32_t ratio_x10000;
+    uint32_t median_ratio_x10000;
     ppg_spo2_diag_reason_t reason;
 } ppg_spo2_diagnostics_t;
 
@@ -40,6 +42,7 @@ void ppg_processor_process_sample(
 
 void ppg_processor_get_hr(uint16_t *bpm, bool *valid);
 void ppg_processor_get_spo2(uint8_t *percent, bool *valid);
+void ppg_processor_check_timeouts(void);
 void ppg_processor_get_spo2_diagnostics(ppg_spo2_diagnostics_t *diagnostics);
 void ppg_processor_get_hr_diagnostics(ppg_hr_diagnostics_t *diagnostics);
 

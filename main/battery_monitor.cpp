@@ -2,6 +2,8 @@
 
 #include <cstring>
 
+#include "esp_log.h"
+
 #define XPOWERS_CHIP_AXP2101
 #include "XPowersLib.h"
 
@@ -11,6 +13,7 @@
 
 static constexpr uint8_t PMU_I2C_ADDRESS = 0x34;
 static constexpr TickType_t BATTERY_POLL_PERIOD = pdMS_TO_TICKS(5000);
+static const char *TAG = "BATTERY_MONITOR";
 
 static i2c_master_dev_handle_t pmu_device = nullptr;
 static XPowersPMU pmu;
@@ -95,6 +98,15 @@ esp_err_t battery_monitor_init(i2c_master_bus_handle_t i2c_bus)
     pmu.enableVbusVoltageMeasure();
     // The board has no battery temperature sensor on the PMU TS pin.
     pmu.disableTSPinMeasure();
+
+    // Let the AXP2101 handle shutdown while the ESP32 is still running.
+    if (!pmu.setPowerKeyPressOffTime(XPOWERS_POWEROFF_4S)) {
+        ESP_LOGW(TAG, "Could not set PWR shutdown hold time to 4 seconds");
+    }
+    // Require a deliberate long press to power the board on as well.
+    if (!pmu.setPowerKeyPressOnTime(XPOWERS_POWERON_2S)) {
+        ESP_LOGW(TAG, "Could not set PWR startup hold time to 2 seconds");
+    }
 
     if (xTaskCreate(
             battery_monitor_task, "battery_monitor", 4096, nullptr, 4,

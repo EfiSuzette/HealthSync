@@ -41,8 +41,8 @@ static const char *TAG = "SENSOR_HUB";
 #define QMI8658_ACCEL_OFFSET_X_G       0.117f
 #define QMI8658_ACCEL_OFFSET_Y_G      -0.037f
 #define QMI8658_ACCEL_OFFSET_Z_G      -0.012f
-#define QMI8658_GYRO_OFFSET_X_DPS    -11.5f
-#define QMI8658_GYRO_OFFSET_Y_DPS      1.9f
+#define QMI8658_GYRO_OFFSET_X_DPS    -16.2f
+#define QMI8658_GYRO_OFFSET_Y_DPS      2.1f
 #define QMI8658_GYRO_OFFSET_Z_DPS     -0.3f
 
 static i2c_master_dev_handle_t g_max30205_dev = NULL;
@@ -50,11 +50,17 @@ static i2c_master_dev_handle_t g_max30102_dev = NULL;
 static i2c_master_dev_handle_t g_qmi8658_dev  = NULL;
 
 static sensor_readings_t g_latest_readings = {0};
+// Publish the completed session's value and validity together for BLE readers.
+static _Atomic uint32_t g_dashboard_spo2_snapshot = 0;
+static _Atomic uint32_t g_dashboard_hr_snapshot = 0;
 // PPG screen requests sensor state; sensor_task applies the change.
 static _Atomic bool g_ppg_enabled_requested = false;
 static _Atomic bool g_sampling_active_requested = false;
 static _Atomic bool g_dashboard_active_requested = false;
+static _Atomic bool g_voice_timing_reset_requested = false;
 static _Atomic bool g_ble_streaming_screen_active = false;
+static _Atomic bool g_voice_listening = false;
+static _Atomic bool g_voice_screen_active = false;
 static bool g_ppg_enabled = false;
 static _Atomic bool g_temp_enabled_requested = false;
 static _Atomic uint_least8_t g_ppg_led_current_requested =
@@ -216,6 +222,23 @@ void sensor_hub_set_temperature_enabled(bool enabled)
 {
     atomic_store_explicit(
         &g_temp_enabled_requested, enabled, memory_order_relaxed);
+}
+
+void sensor_hub_set_voice_listening(bool listening)
+{
+    atomic_store_explicit(
+        &g_voice_listening, listening, memory_order_relaxed);
+}
+
+void sensor_hub_set_voice_screen_active(bool active)
+{
+    bool was_active = atomic_exchange_explicit(
+        &g_voice_screen_active, active, memory_order_relaxed);
+    if (was_active && !active) {
+        // Let sensor_task restart both cadences without cross-task timer writes.
+        atomic_store_explicit(
+            &g_voice_timing_reset_requested, true, memory_order_relaxed);
+    }
 }
 
 void sensor_hub_set_ble_streaming_screen_active(bool active)
@@ -385,6 +408,26 @@ void sensor_hub_get_readings(sensor_readings_t *out_readings)
     }
 }
 
+void sensor_hub_get_ble_readings(sensor_readings_t *out_readings)
+{
+    if (out_readings == NULL) {
+        return;
+    }
+
+    sensor_hub_get_readings(out_readings);
+    if (!atomic_load_explicit(&g_ppg_enabled_requested, memory_order_relaxed)) {
+        // Keep the Dashboard result visible until the next session completes.
+        uint32_t snapshot = atomic_load_explicit(
+            &g_dashboard_spo2_snapshot, memory_order_relaxed);
+        out_readings->spo2_percent = (uint8_t)(snapshot & 0xffU);
+        out_readings->spo2_valid = (snapshot & 0x100U) != 0;
+        uint32_t hr_snapshot = atomic_load_explicit(
+            &g_dashboard_hr_snapshot, memory_order_relaxed);
+        out_readings->heart_rate_bpm = (uint16_t)(hr_snapshot & 0xffffU);
+        out_readings->heart_rate_valid = (hr_snapshot & 0x10000U) != 0;
+    }
+}
+
 /**
  * @brief Main sensor sampling and dispatch task.
  * 
@@ -423,13 +466,29 @@ static void sensor_task(void *arg)
         TickType_t now_tick = xTaskGetTickCount();
         bool dashboard_active = atomic_load_explicit(
             &g_dashboard_active_requested, memory_order_relaxed);
+        bool reset_voice_timing = atomic_exchange_explicit(
+            &g_voice_timing_reset_requested, false, memory_order_relaxed);
         bool sampling_active = atomic_load_explicit(
             &g_sampling_active_requested, memory_order_relaxed);
         bool temperature_screen_active = atomic_load_explicit(
             &g_temp_enabled_requested, memory_order_relaxed);
         bool ble_streaming_screen_active = atomic_load_explicit(
             &g_ble_streaming_screen_active, memory_order_relaxed);
+        bool voice_listening = atomic_load_explicit(
+            &g_voice_listening, memory_order_relaxed);
+        bool voice_screen_active = atomic_load_explicit(
+            &g_voice_screen_active, memory_order_relaxed);
         bool readings_snapshot_due = false;
+
+        if (reset_voice_timing) {
+            // Offset PPG so its +30-second snapshot aligns with temperature after Voice.
+            dashboard_last_session_start = now_tick -
+                pdMS_TO_TICKS(DASHBOARD_PPG_INITIAL_DELAY_MS);
+            dashboard_session_started_once = true;
+            last_temp_read_tick = now_tick;
+            temp_read_started = true;
+            dashboard_session_active = false;
+        }
 
         bool initial_dashboard_session_due =
             (now_tick - sensor_task_start_tick) >=
@@ -441,7 +500,8 @@ static void sensor_task(void *arg)
 
         // Offset the first 15-second PPG session so it ends with the first
         // 30-second temperature read and aligns later sessions to that cadence.
-        if (sampling_active &&
+        // Defer PPG sessions during capture; IMU sampling remains enabled.
+        if (sampling_active && !voice_listening && !voice_screen_active &&
             !dashboard_session_active &&
             ((!dashboard_session_started_once &&
               initial_dashboard_session_due) ||
@@ -453,7 +513,7 @@ static void sensor_task(void *arg)
         }
 
         // Keep timed MAX30102 sessions off specialized screens to reduce shared I2C load.
-        if (!sampling_active) {
+        if (!sampling_active || voice_listening || voice_screen_active) {
             dashboard_session_active = false;
         }
 
@@ -470,7 +530,8 @@ static void sensor_task(void *arg)
             (temp_read_started &&
              (temperature_screen_just_opened ||
               (now_tick - last_temp_read_tick) >= temp_interval));
-        if (temperature_read_due) {
+        // Pause temperature polling for the full Voice screen visit.
+        if (temperature_read_due && !voice_listening && !voice_screen_active) {
             float temp_c;
             esp_err_t err = max30205_read_temp(&temp_c);
 
@@ -490,7 +551,8 @@ static void sensor_task(void *arg)
                 ui_update_temperature(g_latest_readings.temp_c);
             }
             if (dashboard_active) {
-                ui_update_dashboard_vitals(&g_latest_readings);
+                // Temperature refreshes must not replace the PPG snapshot fields.
+                ui_update_dashboard_temperature(g_latest_readings.temp_c);
             }
         }
         temperature_screen_was_active = temperature_screen_active;
@@ -504,10 +566,13 @@ static void sensor_task(void *arg)
                                         &g_latest_readings.gyro_y,  
                                         &g_latest_readings.gyro_z) == ESP_OK) {
 
-                // Pass fresh 50 Hz acceleration (in g) to the step counter
+                // Pass synchronized 50 Hz accel (g) and gyro (deg/s) samples.
                 if (step_counter_process_sample(g_latest_readings.accel_x, 
                                                g_latest_readings.accel_y, 
-                                               g_latest_readings.accel_z)) {
+                                               g_latest_readings.accel_z,
+                                               g_latest_readings.gyro_x,
+                                               g_latest_readings.gyro_y,
+                                               g_latest_readings.gyro_z)) {
                     // Retrieve cumulative count once on step detection
                     uint32_t current_steps = step_counter_get_count();
 
@@ -523,8 +588,9 @@ static void sensor_task(void *arg)
         // 2. Apply requested MAX30102 state changes in the sensor task.
 		bool ppg_requested = atomic_load_explicit(
 			&g_ppg_enabled_requested, memory_order_relaxed);
-		bool ppg_should_be_enabled =
-			ppg_requested || dashboard_session_active;
+		bool ppg_should_be_enabled = !voice_listening &&
+			!voice_screen_active &&
+			(ppg_requested || dashboard_session_active);
 
 		if (ppg_should_be_enabled != g_ppg_enabled) {
 			esp_err_t state_err = max30102_set_enabled(ppg_should_be_enabled);
@@ -594,16 +660,35 @@ static void sensor_task(void *arg)
 
 				ui_ingest_ppg_batch(&batch);
 
+#if CONFIG_HEALTHSYNC_ENABLE_PPG_FIFO_DIAGNOSTICS
+            // Keep repeated FIFO failures out of routine logs unless diagnosing PPG.
             } else if (ppg_err != ESP_OK) {
                 ESP_LOGW(TAG, "PPG FIFO batch read failed: %s",
                          esp_err_to_name(ppg_err));
+#endif
             }
         }
+
+        // Refresh SpO2 validity every tick, including when FIFO reads stop.
+        ppg_processor_check_timeouts();
+        ppg_processor_get_spo2(
+            &g_latest_readings.spo2_percent,
+            &g_latest_readings.spo2_valid);
 
         if (dashboard_session_active &&
             (xTaskGetTickCount() - dashboard_session_start) >=
                 pdMS_TO_TICKS(DASHBOARD_PPG_SESSION_MS)) {
             dashboard_session_active = false;
+            // Capture even an invalid result so a failed session clears stale data.
+            uint32_t spo2_snapshot = g_latest_readings.spo2_percent |
+                (g_latest_readings.spo2_valid ? 0x100U : 0U);
+            atomic_store_explicit(
+                &g_dashboard_spo2_snapshot, spo2_snapshot, memory_order_relaxed);
+            // Hold the completed HR result with its validity until the next session.
+            uint32_t hr_snapshot = g_latest_readings.heart_rate_bpm |
+                (g_latest_readings.heart_rate_valid ? 0x10000U : 0U);
+            atomic_store_explicit(
+                &g_dashboard_hr_snapshot, hr_snapshot, memory_order_relaxed);
             ui_update_dashboard_vitals(&g_latest_readings);
             readings_snapshot_due = true;
         }
@@ -614,10 +699,14 @@ static void sensor_task(void *arg)
         // telemetry stays live; measurement events add prompt vitals snapshots.
         if (tick_counter % 10 == 0) {
             ui_update_sensor_readings(&g_latest_readings);
-            ble_telemetry_notify_readings(&g_latest_readings);
+            sensor_readings_t ble_readings;
+            sensor_hub_get_ble_readings(&ble_readings);
+            ble_telemetry_notify_readings(&ble_readings);
         } else if (!ble_streaming_screen_active && readings_snapshot_due) {
             // Send immediately after the sensor event, even between UI refreshes.
-            ble_telemetry_notify_readings(&g_latest_readings);
+            sensor_readings_t ble_readings;
+            sensor_hub_get_ble_readings(&ble_readings);
+            ble_telemetry_notify_readings(&ble_readings);
         }
 
         if (tick_counter >= 100) tick_counter = 0;

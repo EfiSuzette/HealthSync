@@ -288,6 +288,23 @@ void ui_home_set_vitals(
     }
 }
 
+void ui_home_set_temperature(float temp_c, bool temp_valid)
+{
+    if (lbl_temperature == NULL) {
+        return;
+    }
+
+    if (temp_valid) {
+        char temperature_text[16];
+        snprintf(
+            temperature_text, sizeof(temperature_text),
+            "%.1f°C", (double)temp_c);
+        lv_label_set_text(lbl_temperature, temperature_text);
+    } else {
+        lv_label_set_text(lbl_temperature, "-°C");
+    }
+}
+
 void ui_home_set_datetime(const char *time_text, const char *date_text)
 {
     if (lbl_date != NULL) {

@@ -18,9 +18,9 @@ static const char *TAG = "SOS_MANAGER";
 #define NOMINAL_SAMPLE_STEP_MS  20
 
 // Fall detection tuning values; validate these with real device readings.
-#define FALL_FREEFALL_THRESHOLD_G       0.50f   // Free-fall acceleration magnitude threshold (g)
+#define FALL_FREEFALL_THRESHOLD_G       0.60f   // Free-fall acceleration magnitude threshold (g)
 #define FALL_FREEFALL_MIN_MS            60      // Minimum time below threshold to qualify as free fall (ms)
-#define FALL_IMPACT_THRESHOLD_G         2.80f   // Acceleration magnitude required to qualify as impact (g)
+#define FALL_IMPACT_THRESHOLD_G         6.0f   // Acceleration magnitude required to qualify as impact (g)
 #define FALL_IMPACT_WINDOW_MS           1000    // Maximum time after free fall to detect impact (ms)
 #define FALL_ROTATION_THRESHOLD_DEG     45.0f   // Accumulated gyro rotation required after impact (degrees)
 #define FALL_ROTATION_WINDOW_MS         1500    // Maximum time after impact to detect rotation (ms)

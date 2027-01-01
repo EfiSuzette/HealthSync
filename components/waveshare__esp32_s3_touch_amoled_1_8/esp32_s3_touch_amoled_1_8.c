@@ -268,7 +268,9 @@ esp_codec_dev_handle_t bsp_audio_codec_speaker_init(void)
     assert(es8311_dev);
 
     esp_codec_dev_cfg_t codec_dev_cfg = {
-        .dev_type = ESP_CODEC_DEV_TYPE_IN_OUT,
+        // The SOS handle only drives the speaker; keeping it output-only avoids
+        // touching the shared RX channel used by Voice's microphone.
+        .dev_type = ESP_CODEC_DEV_TYPE_OUT,
         .codec_if = es8311_dev,
         .data_if = i2s_data_if,
     };

@@ -3,6 +3,7 @@
 #include <math.h>
 #include <stddef.h>
 #include <string.h>
+#include "esp_timer.h"
 
 #define PPG_SAMPLE_RATE_HZ       100
 #define HR_WINDOW_SAMPLES        500  // 5 seconds
@@ -15,6 +16,9 @@
 #define SPO2_MIN_RATIO           0.4f
 #define SPO2_MAX_RATIO           1.5f
 #define SPO2_MIN_AC_DC_RATIO     0.0001f
+#define SPO2_RATIO_HISTORY_SIZE  16
+#define SPO2_RATIO_HISTORY_MIN   5
+#define SPO2_RATIO_HISTORY_US    15000000LL
 #define PPG_ADC_MAX              0x3FFFFu
 #define PPG_ADC_CLIP_MARGIN      1024u
 
@@ -32,7 +36,7 @@ static uint32_t g_hr_write_index = 0;
 static uint32_t g_spo2_write_index = 0;
 static uint32_t g_hr_last_update = 0;
 static uint32_t g_hr_last_valid_sample = 0;
-static uint32_t g_spo2_last_valid_sample = 0;
+static int64_t g_spo2_last_valid_time_us = 0;
 
 static float g_hr_smoothed = 0.0f;
 static uint16_t g_hr_bpm = 0;
@@ -42,6 +46,10 @@ static ppg_hr_diagnostics_t g_hr_diagnostics = {0};
 static float g_spo2_smoothed = 0.0f;
 static uint8_t g_spo2_percent = 0;
 static bool g_spo2_valid = false;
+// A bounded ratio history reduces the effect of one noisy five-second window.
+static float g_spo2_ratio_history[SPO2_RATIO_HISTORY_SIZE];
+static int64_t g_spo2_ratio_time_history[SPO2_RATIO_HISTORY_SIZE];
+static size_t g_spo2_ratio_history_count = 0;
 static ppg_spo2_diagnostics_t g_spo2_diagnostics = {
     .reason = PPG_SPO2_DIAG_WAITING,
 };
@@ -81,6 +89,63 @@ static float median_intervals(const uint16_t *intervals, size_t count)
 
     if (count & 1U) return sorted[count / 2];
     return 0.5f * (sorted[count / 2 - 1] + sorted[count / 2]);
+}
+
+static float median_spo2_ratio(void)
+{
+    float sorted[SPO2_RATIO_HISTORY_SIZE];
+    memcpy(sorted, g_spo2_ratio_history,
+           g_spo2_ratio_history_count * sizeof(sorted[0]));
+
+    for (size_t i = 1; i < g_spo2_ratio_history_count; i++) {
+        float value = sorted[i];
+        size_t j = i;
+        while (j > 0 && sorted[j - 1] > value) {
+            sorted[j] = sorted[j - 1];
+            j--;
+        }
+        sorted[j] = value;
+    }
+
+    size_t middle = g_spo2_ratio_history_count / 2;
+    if (g_spo2_ratio_history_count & 1U) {
+        return sorted[middle];
+    }
+    return 0.5f * (sorted[middle - 1] + sorted[middle]);
+}
+
+static void prune_spo2_ratio_history(int64_t now_us)
+{
+    size_t kept = 0;
+    for (size_t i = 0; i < g_spo2_ratio_history_count; i++) {
+        if (now_us - g_spo2_ratio_time_history[i] <= SPO2_RATIO_HISTORY_US) {
+            g_spo2_ratio_history[kept] = g_spo2_ratio_history[i];
+            g_spo2_ratio_time_history[kept] =
+                g_spo2_ratio_time_history[i];
+            kept++;
+        }
+    }
+    g_spo2_ratio_history_count = kept;
+}
+
+static void add_spo2_ratio_candidate(float ratio, int64_t now_us)
+{
+    prune_spo2_ratio_history(now_us);
+
+    if (g_spo2_ratio_history_count == SPO2_RATIO_HISTORY_SIZE) {
+        memmove(&g_spo2_ratio_history[0], &g_spo2_ratio_history[1],
+                (SPO2_RATIO_HISTORY_SIZE - 1) *
+                    sizeof(g_spo2_ratio_history[0]));
+        memmove(&g_spo2_ratio_time_history[0],
+                &g_spo2_ratio_time_history[1],
+                (SPO2_RATIO_HISTORY_SIZE - 1) *
+                    sizeof(g_spo2_ratio_time_history[0]));
+        g_spo2_ratio_history_count--;
+    }
+
+    g_spo2_ratio_history[g_spo2_ratio_history_count] = ratio;
+    g_spo2_ratio_time_history[g_spo2_ratio_history_count] = now_us;
+    g_spo2_ratio_history_count++;
 }
 
 static float detrended_rms(const float *samples, float dc)
@@ -227,7 +292,7 @@ void ppg_processor_reset(void)
     g_spo2_write_index = 0;
     g_hr_last_update = 0;
     g_hr_last_valid_sample = 0;
-    g_spo2_last_valid_sample = 0;
+    g_spo2_last_valid_time_us = 0;
 
     g_hr_smoothed = 0.0f;
     g_hr_bpm = 0;
@@ -237,6 +302,7 @@ void ppg_processor_reset(void)
     g_spo2_smoothed = 0.0f;
     g_spo2_percent = 0;
     g_spo2_valid = false;
+    g_spo2_ratio_history_count = 0;
     memset(&g_spo2_diagnostics, 0, sizeof(g_spo2_diagnostics));
     g_spo2_diagnostics.reason = PPG_SPO2_DIAG_WAITING;
 }
@@ -258,10 +324,11 @@ void ppg_processor_process_sample(uint32_t red_raw, uint32_t ir_raw)
     if (!g_ir_filter_initialized) {
         g_ir_baseline = ir;
         g_ir_filter_initialized = true;
-        return;
+        // Write the baseline sample too so the first HR window has 500 entries.
+    } else {
+        g_ir_baseline += 0.01f * (ir - g_ir_baseline);
     }
 
-    g_ir_baseline += 0.01f * (ir - g_ir_baseline);
     g_hr_filter_history[g_hr_filter_index] = ir - g_ir_baseline;
     g_hr_filter_index = (g_hr_filter_index + 1) % HR_FILTER_TAPS;
     g_hr_samples[g_hr_write_index] = median5(g_hr_filter_history);
@@ -323,7 +390,14 @@ void ppg_processor_process_sample(uint32_t red_raw, uint32_t ir_raw)
     g_spo2_diagnostics.red_acdc_ppm = 0;
     g_spo2_diagnostics.ir_acdc_ppm = 0;
     g_spo2_diagnostics.ratio_x10000 = 0;
+    g_spo2_diagnostics.median_ratio_x10000 = 0;
     g_spo2_diagnostics.reason = PPG_SPO2_DIAG_NO_DC;
+    int64_t now_us = esp_timer_get_time();
+    prune_spo2_ratio_history(now_us);
+    if (g_spo2_ratio_history_count >= SPO2_RATIO_HISTORY_MIN) {
+        g_spo2_diagnostics.median_ratio_x10000 =
+            (uint32_t)(median_spo2_ratio() * 10000.0f + 0.5f);
+    }
 
     if (red_dc > 0.0f && ir_dc > 0.0f) {
         // Remove slow linear drift so it does not inflate the pulse AC estimate.
@@ -359,32 +433,45 @@ void ppg_processor_process_sample(uint32_t red_raw, uint32_t ir_raw)
                 if (spo2 < 70.0f || spo2 > 100.0f) {
                     g_spo2_diagnostics.reason = PPG_SPO2_DIAG_RESULT_RANGE;
                 } else {
-                    if (g_spo2_smoothed == 0.0f) {
-                        g_spo2_smoothed = spo2;
-                    } else {
-                        g_spo2_smoothed =
-                            0.7f * g_spo2_smoothed + 0.3f * spo2;
-                    }
+                    add_spo2_ratio_candidate(ratio, now_us);
 
-                    g_spo2_percent =
-                        (uint8_t)(g_spo2_smoothed + 0.5f);
-                    g_spo2_valid = true;
-                    g_spo2_last_valid_sample = g_hr_sample_count;
-                    g_spo2_diagnostics.reason = PPG_SPO2_DIAG_ACCEPTED;
+                    if (g_spo2_ratio_history_count < SPO2_RATIO_HISTORY_MIN) {
+                        g_spo2_diagnostics.reason =
+                            PPG_SPO2_DIAG_COLLECTING;
+                    } else {
+                        float median_ratio = median_spo2_ratio();
+                        g_spo2_diagnostics.median_ratio_x10000 =
+                            (uint32_t)(median_ratio * 10000.0f + 0.5f);
+                        float robust_spo2 =
+                            -45.060f * median_ratio * median_ratio
+                            + 30.354f * median_ratio
+                            + 94.845f;
+
+                        if (robust_spo2 < 70.0f || robust_spo2 > 100.0f) {
+                            g_spo2_diagnostics.reason =
+                                PPG_SPO2_DIAG_RESULT_RANGE;
+                        } else {
+                            if (g_spo2_smoothed == 0.0f) {
+                                g_spo2_smoothed = robust_spo2;
+                            } else {
+                                g_spo2_smoothed =
+                                    0.7f * g_spo2_smoothed +
+                                    0.3f * robust_spo2;
+                            }
+
+                            g_spo2_percent =
+                                (uint8_t)(g_spo2_smoothed + 0.5f);
+                            g_spo2_valid = true;
+                            g_spo2_last_valid_time_us = now_us;
+                            g_spo2_diagnostics.reason = PPG_SPO2_DIAG_ACCEPTED;
+                        }
+                    }
                 }
             }
         }
     }
 
-    // Invalidate if no acceptable estimate arrives for 2 seconds.
-    if (g_spo2_valid &&
-        (g_hr_sample_count - g_spo2_last_valid_sample) >
-            (2 * PPG_SAMPLE_RATE_HZ)) {
-
-        g_spo2_valid = false;
-        g_spo2_percent = 0;
-        g_spo2_smoothed = 0.0f;
-    }
+    ppg_processor_check_timeouts();
 }
 
 void ppg_processor_get_hr(uint16_t *bpm, bool *valid)
@@ -406,6 +493,18 @@ void ppg_processor_get_spo2(uint8_t *percent, bool *valid)
 
     if (valid) {
         *valid = g_spo2_valid;
+    }
+}
+
+void ppg_processor_check_timeouts(void)
+{
+    // Use wall time so validity expires even when FIFO sampling stalls.
+    prune_spo2_ratio_history(esp_timer_get_time());
+    if (g_spo2_valid && g_spo2_last_valid_time_us > 0 &&
+        (esp_timer_get_time() - g_spo2_last_valid_time_us) > 2000000LL) {
+        g_spo2_valid = false;
+        g_spo2_percent = 0;
+        g_spo2_smoothed = 0.0f;
     }
 }
 

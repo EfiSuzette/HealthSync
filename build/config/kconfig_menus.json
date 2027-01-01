@@ -6876,6 +6876,16 @@
             {
                 "children": [],
                 "depends_on": null,
+                "help": "Log MAX30102 PPG FIFO batch read failures.",
+                "id": "HEALTHSYNC_ENABLE_PPG_FIFO_DIAGNOSTICS",
+                "name": "HEALTHSYNC_ENABLE_PPG_FIFO_DIAGNOSTICS",
+                "range": null,
+                "title": "Enable PPG FIFO read diagnostics",
+                "type": "bool"
+            },
+            {
+                "children": [],
+                "depends_on": null,
                 "help": "Show a touch target grid at startup, display raw touch coordinates,\nand log one coordinate sample per touch to the serial console.",
                 "id": "HEALTHSYNC_ENABLE_TOUCH_DIAGNOSTICS",
                 "name": "HEALTHSYNC_ENABLE_TOUCH_DIAGNOSTICS",

@@ -29,6 +29,7 @@ void ui_manager_task_handler(void);
  */
 void ui_update_sensor_readings(const sensor_readings_t *readings);
 void ui_update_dashboard_vitals(const sensor_readings_t *readings);
+void ui_update_dashboard_temperature(float temp_c);
 void ui_update_temperature(float temp_c);
 
 /**

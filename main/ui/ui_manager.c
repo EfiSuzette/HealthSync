@@ -33,6 +33,7 @@
 #include "ui/ui_sos.h"
 #include "ui/ui_temperature.h"
 #include "ui/ui_voice.h"
+#include "voice_input.h"
 #include "bsp/esp32_s3_touch_amoled_1_8.h"
 
 static const char *TAG = "UI_MANAGER";
@@ -45,6 +46,7 @@ static const char *TAG = "UI_MANAGER";
 static esp_lcd_panel_handle_t g_panel_handle = NULL;
 static esp_lcd_panel_io_handle_t g_panel_io = NULL;
 static esp_lcd_touch_handle_t g_touch_handle = NULL;
+static lv_disp_drv_t g_display_driver;
 static SemaphoreHandle_t lvgl_mux = NULL;
 
 static lv_obj_t *scr_home = NULL;
@@ -61,6 +63,7 @@ static lv_obj_t *scr_temperature = NULL;
 static lv_obj_t *scr_sos = NULL;
 static lv_obj_t *scr_previous_before_sos = NULL;
 static lv_obj_t *scr_voice = NULL;
+static lv_obj_t *scr_voice_bluetooth_return = NULL;
 #if CONFIG_HEALTHSYNC_ENABLE_TOUCH_DIAGNOSTICS
 static lv_obj_t *touch_diag_screen = NULL;
 static lv_obj_t *touch_diag_readout = NULL;
@@ -76,6 +79,7 @@ static uint32_t last_ui_update_ms = 0;
 static TickType_t last_touch_tick;
 static bool display_is_off;
 static bool wake_touch_guard;
+static bool voice_leave_pending;
 static uint8_t display_brightness_percent = 80;
 static uint32_t display_timeout_seconds = 15;
 static _Atomic bool time_format_24_hour = true;
@@ -203,14 +207,45 @@ static void lvgl_flush_cb(
     const lv_area_t *area,
     lv_color_t *color_map)
 {
-    esp_lcd_panel_draw_bitmap(
+    esp_err_t err = esp_lcd_panel_draw_bitmap(
         g_panel_handle,
         area->x1,
         area->y1,
         area->x2 + 1,
         area->y2 + 1,
         color_map);
-    lv_disp_flush_ready(drv);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "LCD bitmap transfer could not be queued: %s",
+                 esp_err_to_name(err));
+        lv_disp_flush_ready(drv);
+    }
+}
+
+static void lvgl_rounder_cb(lv_disp_drv_t *drv, lv_area_t *area)
+{
+    (void)drv;
+
+    // Test even x bounds and even widths for SH8601 QSPI partial transfers.
+    area->x1 &= ~1;
+    area->x2 |= 1;
+    if (area->x1 < 0) {
+        area->x1 = 0;
+    }
+    if (area->x2 >= DISP_HOR_RES) {
+        area->x2 = DISP_HOR_RES - 1;
+    }
+}
+
+static bool lvgl_color_trans_done_cb(
+    esp_lcd_panel_io_handle_t panel_io,
+    esp_lcd_panel_io_event_data_t *event_data,
+    void *user_ctx)
+{
+    (void)panel_io;
+    (void)event_data;
+    // The QSPI DMA is done with LVGL's draw buffer; it is safe to reuse now.
+    lv_disp_flush_ready((lv_disp_drv_t *)user_ctx);
+    return false;
 }
 
 static void lvgl_touch_cb(
@@ -397,6 +432,18 @@ static void nav_to_bluetooth_settings_cb(lv_event_t *event)
     nav_to_settings_detail(event, scr_settings_bluetooth);
 }
 
+static void voice_open_bluetooth_settings_cb(lv_event_t *event)
+{
+    if (lv_event_get_code(event) != LV_EVENT_CLICKED ||
+        scr_settings_bluetooth == NULL) {
+        return;
+    }
+    // Return directly to the still-open voice capture after Bluetooth sync.
+    scr_voice_bluetooth_return = scr_voice;
+    lv_scr_load_anim(
+        scr_settings_bluetooth, LV_SCR_LOAD_ANIM_MOVE_LEFT, 200, 0, false);
+}
+
 static void nav_to_display_settings_cb(lv_event_t *event)
 {
     nav_to_settings_detail(event, scr_settings_display);
@@ -493,6 +540,24 @@ static void nav_to_voice_cb(lv_event_t *event)
     }
 }
 
+static void voice_return_to_apps_cb(lv_event_t *event)
+{
+    if (lv_event_get_code(event) != LV_EVENT_CLICKED) {
+        return;
+    }
+
+    lv_scr_load_anim(
+        scr_apps, LV_SCR_LOAD_ANIM_MOVE_RIGHT, 200, 0, false);
+}
+
+static void voice_screen_unload_cb(lv_event_t *event)
+{
+    if (lv_event_get_code(event) == LV_EVENT_SCREEN_UNLOAD_START) {
+        // Resource teardown waits until the UI task releases the LVGL lock.
+        voice_leave_pending = true;
+    }
+}
+
 static void perform_return_navigation(void)
 {
     sos_state_t state = sos_get_state();
@@ -524,6 +589,15 @@ static void gesture_back_cb(lv_event_t *event)
     lv_dir_t direction =
         lv_indev_get_gesture_dir(lv_indev_get_act());
 
+    if (direction == LV_DIR_RIGHT && lv_scr_act() == scr_voice) {
+        if (!ui_voice_back_gesture_allowed()) {
+            return;
+        }
+        lv_scr_load_anim(
+            scr_apps, LV_SCR_LOAD_ANIM_MOVE_RIGHT, 200, 0, false);
+        return;
+    }
+
     if (lv_scr_act() == scr_sos) {
         // Keep an active alert on screen until RESET ALERT is tapped.
         if (sos_get_state() == SOS_STATE_ACTIVE) {
@@ -541,8 +615,16 @@ static void gesture_back_cb(lv_event_t *event)
                    lv_scr_act() == scr_settings_display ||
                    lv_scr_act() == scr_settings_datetime ||
                    lv_scr_act() == scr_settings_info) {
-            lv_scr_load_anim(
-                scr_settings, LV_SCR_LOAD_ANIM_MOVE_RIGHT, 200, 0, false);
+            if (lv_scr_act() == scr_settings_bluetooth &&
+                scr_voice_bluetooth_return != NULL) {
+                lv_obj_t *target = scr_voice_bluetooth_return;
+                scr_voice_bluetooth_return = NULL;
+                lv_scr_load_anim(
+                    target, LV_SCR_LOAD_ANIM_MOVE_RIGHT, 200, 0, false);
+            } else {
+                lv_scr_load_anim(
+                    scr_settings, LV_SCR_LOAD_ANIM_MOVE_RIGHT, 200, 0, false);
+            }
         } else if (lv_scr_act() == scr_settings &&
                    scr_settings_return != NULL) {
             lv_obj_t *target = scr_settings_return;
@@ -619,6 +701,8 @@ esp_err_t ui_manager_init(i2c_master_bus_handle_t i2c_bus)
     esp_lcd_panel_io_i2c_config_t touch_io_config =
         ESP_LCD_TOUCH_IO_I2C_CST816S_CONFIG();
     touch_io_config.scl_speed_hz = 100000;
+    // A finite timeout prevents a stuck touch I2C bus from spinning forever.
+    touch_io_config.transaction_timeout_ms = 100;
 
     ESP_ERROR_CHECK(esp_lcd_new_panel_io_i2c(
         i2c_bus, &touch_io_config, &touch_io));
@@ -661,13 +745,21 @@ esp_err_t ui_manager_init(i2c_master_bus_handle_t i2c_bus)
     lv_disp_draw_buf_init(
         &draw_buffer, buffer1, buffer2, DISP_BUF_SIZE);
 
-    static lv_disp_drv_t display_driver;
-    lv_disp_drv_init(&display_driver);
-    display_driver.hor_res = DISP_HOR_RES;
-    display_driver.ver_res = DISP_VER_RES;
-    display_driver.flush_cb = lvgl_flush_cb;
-    display_driver.draw_buf = &draw_buffer;
-    lv_disp_drv_register(&display_driver);
+    lv_disp_drv_init(&g_display_driver);
+    g_display_driver.hor_res = DISP_HOR_RES;
+    g_display_driver.ver_res = DISP_VER_RES;
+    g_display_driver.flush_cb = lvgl_flush_cb;
+    g_display_driver.rounder_cb = lvgl_rounder_cb;
+    g_display_driver.draw_buf = &draw_buffer;
+    lv_disp_drv_register(&g_display_driver);
+
+    // esp_lcd_panel_draw_bitmap queues a DMA transfer; release the LVGL
+    // buffer only after the panel reports that transfer has completed.
+    const esp_lcd_panel_io_callbacks_t panel_io_callbacks = {
+        .on_color_trans_done = lvgl_color_trans_done_cb,
+    };
+    ESP_ERROR_CHECK(esp_lcd_panel_io_register_event_callbacks(
+        g_panel_io, &panel_io_callbacks, &g_display_driver));
 
     static lv_indev_drv_t input_driver;
     lv_indev_drv_init(&input_driver);
@@ -686,7 +778,6 @@ esp_err_t ui_manager_init(i2c_master_bus_handle_t i2c_bus)
         .open_motion = nav_to_motion_cb,
         .open_temperature = nav_to_temperature_cb,
         .open_sos = nav_to_sos_cb,
-        .open_voice = nav_to_voice_cb,
         .open_apps = nav_to_apps_cb
     };
 
@@ -721,8 +812,10 @@ esp_err_t ui_manager_init(i2c_master_bus_handle_t i2c_bus)
         gesture_back_cb,
         sos_refresh_callback,
         sos_return_callback);
-    scr_voice = ui_voice_create(gesture_back_cb);
-
+    scr_voice = ui_voice_create(
+        gesture_back_cb, voice_return_to_apps_cb,
+        voice_open_bluetooth_settings_cb,
+        voice_screen_unload_cb);
     ui_apps_navigation_t apps_navigation = {
         .open_ppg = nav_to_ppg_cb,
         .open_temperature = nav_to_temperature_cb,
@@ -738,8 +831,9 @@ esp_err_t ui_manager_init(i2c_master_bus_handle_t i2c_bus)
         scr_settings_bluetooth == NULL || scr_settings_display == NULL ||
         scr_settings_datetime == NULL || scr_settings_info == NULL ||
         scr_ppg == NULL ||
-        scr_motion == NULL || scr_temperature == NULL || scr_sos == NULL || 
-        scr_voice == NULL || scr_apps == NULL) {
+        scr_motion == NULL || scr_temperature == NULL || scr_sos == NULL ||
+        scr_voice == NULL ||
+        scr_apps == NULL) {
         return ESP_ERR_NO_MEM;
     }
 
@@ -832,7 +926,10 @@ void ui_manager_task_handler(void)
     }
 
     lv_obj_t *current_screen = lv_scr_act();
-    sensor_hub_set_sampling_active(current_screen != scr_ppg);
+    // Keep the MAX30102 paused for every Voice Symptoms screen state.
+    sensor_hub_set_voice_screen_active(current_screen == scr_voice);
+    sensor_hub_set_sampling_active(
+        current_screen != scr_ppg);
     sensor_hub_set_dashboard_active(current_screen == scr_home);
     // Sensor detail screens keep the live BLE stream; other screens use snapshots.
     sensor_hub_set_ble_streaming_screen_active(
@@ -843,6 +940,7 @@ void ui_manager_task_handler(void)
 #if !CONFIG_HEALTHSYNC_ENABLE_TOUCH_DIAGNOSTICS
     update_sos_ui();
 #endif
+    ui_voice_refresh();
 
     TickType_t now_ticks = xTaskGetTickCount();
     lv_obj_t *active_screen = lv_scr_act();
@@ -872,7 +970,13 @@ void ui_manager_task_handler(void)
     }
 
     lv_timer_handler();
+    bool leave_voice = voice_leave_pending;
+    voice_leave_pending = false;
     xSemaphoreGiveRecursive(lvgl_mux);
+
+    if (leave_voice) {
+        voice_input_leave();
+    }
 }
 
 void ui_ingest_ppg_batch(const ppg_batch_t *batch)
@@ -928,6 +1032,21 @@ void ui_update_dashboard_vitals(const sensor_readings_t *readings)
             readings->heart_rate_valid,
             readings->spo2_percent,
             readings->spo2_valid);
+    }
+
+    xSemaphoreGiveRecursive(lvgl_mux);
+}
+
+void ui_update_dashboard_temperature(float temp_c)
+{
+    if (xSemaphoreTakeRecursive(
+            lvgl_mux, pdMS_TO_TICKS(10)) != pdTRUE) {
+        return;
+    }
+
+    if (lv_scr_act() == scr_home) {
+        // Update only temperature; preserve the last PPG dashboard snapshot.
+        ui_home_set_temperature(temp_c, !isnan(temp_c));
     }
 
     xSemaphoreGiveRecursive(lvgl_mux);

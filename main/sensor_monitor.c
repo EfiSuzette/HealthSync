@@ -52,6 +52,7 @@ static void sensor_monitor_task(void *arg)
                 "PPG_RAW,elapsed_ms,red,ir,heart_rate_bpm,heart_rate_valid,"
                 "spo2_percent,spo2_valid,spo2_reason,red_dc,ir_dc,"
                 "red_acdc_ppm,ir_acdc_ppm,ratio_x10000,"
+                "median_ratio_x10000,"
                 "hr_window_bpm_x10,hr_peak_count,hr_interval_count,"
                 "hr_consistent_interval_count,hr_median_interval_samples_x10,"
                 "hr_i0,hr_i1,hr_i2,hr_i3,hr_i4,hr_i5,hr_i6,hr_i7,hr_i8,hr_i9\n");
@@ -71,8 +72,8 @@ static void sensor_monitor_task(void *arg)
         ppg_processor_get_hr_diagnostics(&hr_diagnostics);
 
         esp_rom_printf(
-            "PPG_RAW,%lu,%lu,%lu,%u,%u,%u,%u,%u,%lu,%lu,%lu,%lu,%lu,"
-            "%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u\n",
+            "PPG_RAW,%lu,%lu,%lu,%u,%u,%u,%u,%u,%lu,%lu,%lu,%lu,%lu,%lu,"
+            "%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u\n",
             (unsigned long)elapsed_ms,
             (unsigned long)readings.red_cnt,
             (unsigned long)readings.ir_cnt,
@@ -86,6 +87,7 @@ static void sensor_monitor_task(void *arg)
             (unsigned long)diagnostics.red_acdc_ppm,
             (unsigned long)diagnostics.ir_acdc_ppm,
             (unsigned long)diagnostics.ratio_x10000,
+            (unsigned long)diagnostics.median_ratio_x10000,
             (unsigned int)hr_diagnostics.window_bpm_x10,
             (unsigned int)hr_diagnostics.peak_count,
             (unsigned int)hr_diagnostics.interval_count,

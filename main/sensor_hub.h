@@ -45,12 +45,15 @@ typedef struct {
 
 esp_err_t sensor_hub_init(i2c_master_bus_handle_t bus_handle);
 void sensor_hub_get_readings(sensor_readings_t *out_readings);
+void sensor_hub_get_ble_readings(sensor_readings_t *out_readings);
 void start_sensor_task(void);
 void sensor_hub_set_ppg_enabled(bool enabled);
 void sensor_hub_set_ppg_led_current(uint8_t current);
 void sensor_hub_set_sampling_active(bool active);
 void sensor_hub_set_dashboard_active(bool active);
 void sensor_hub_set_temperature_enabled(bool enabled);
+void sensor_hub_set_voice_listening(bool listening);
+void sensor_hub_set_voice_screen_active(bool active);
 void sensor_hub_set_ble_streaming_screen_active(bool active);
 
 /**

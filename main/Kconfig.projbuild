@@ -19,6 +19,12 @@ config HEALTHSYNC_ENABLE_MAX30205_DIAGNOSTICS
         Probe the MAX30205 address at startup checkpoints and periodically
         log whether it acknowledges.
 
+config HEALTHSYNC_ENABLE_PPG_FIFO_DIAGNOSTICS
+    bool "Enable PPG FIFO read diagnostics"
+    default n
+    help
+        Log MAX30102 PPG FIFO batch read failures.
+
 config HEALTHSYNC_ENABLE_TOUCH_DIAGNOSTICS
     bool "Boot into touch coordinate diagnostics"
     default n

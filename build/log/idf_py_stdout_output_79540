@@ -1,0 +1,133 @@
+Command: /home/fsztt/.espressif/python_env/idf5.5_py3.14_env/bin/python /home/fsztt/esp-idf-v5.5.5/tools/idf_monitor.py -p /dev/ttyACM0 -b 115200 --toolchain-prefix xtensa-esp32s3-elf- --target esp32s3 --revision 0 /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/HealthSync.elf /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/bootloader/bootloader.elf -m '/home/fsztt/.espressif/python_env/idf5.5_py3.14_env/bin/python' '/home/fsztt/esp-idf-v5.5.5/tools/idf.py' '-p' '/dev/ttyACM0'
+PPG_RAW,32279,97808,161150,77,1,98,1,1,97761,160927,210,321,6530ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x2b (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40381096
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x14f0
+load:0x403c8700,len:0xd24
+load:0x403cb700,len:0x2eec
+entry 0x403c8924
+[0;32mI (24) boot: ESP-IDF v5.5.5 2nd stage bootloader[0m
+[0;32mI (24) boot: compile time Dec 22 2026 14:09:26[0m
+[0;32mI (25) boot: Multicore bootloader[0m
+[0;32mI (25) boot: chip revision: v0.2[0m
+[0;32mI (28) boot: efuse block revision: v1.4[0m
+[0;32mI (31) boot.esp32s3: Boot SPI Speed : 80MHz[0m
+[0;32mI (35) boot.esp32s3: SPI Mode       : DIO[0m
+[0;32mI (39) boot.esp32s3: SPI Flash Size : 16MB[0m
+[0;32mI (43) boot: Enabling RNG early entropy source...[0m
+[0;32mI (47) boot: Partition Table:[0m
+[0;32mI (50) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (56) boot:  0 nvs              WiFi data        01 02 00009000 00006000[0m
+[0;32mI (63) boot:  1 phy_init         RF data          01 01 0000f000 00001000[0m
+[0;32mI (69) boot:  2 factory          factory app      00 00 00010000 00300000[0m
+[0;32mI (76) boot:  3 model            Unknown data     01 06 00310000 00400000[0m
+[0;32mI (82) boot: End of partition table[0m
+[0;32mI (85) esp_image: segment 0: paddr=00010020 vaddr=3c0f0020 size=d7538h (881976) map[0m
+[0;32mI (254) esp_image: segment 1: paddr=000e7560 vaddr=3fc9d700 size=07958h ( 31064) load[0m
+[0;32mI (261) esp_image: segment 2: paddr=000eeec0 vaddr=40374000 size=01158h (  4440) load[0m
+[0;32mI (262) esp_image: segment 3: paddr=000f0020 vaddr=42000020 size=e6180h (942464) map[0m
+[0;32mI (437) esp_image: segment 4: paddr=001d61a8 vaddr=40375158 size=184fch ( 99580) load[0m
+[0;32mI (460) esp_image: segment 5: paddr=001ee6ac vaddr=50000000 size=00020h (    32) load[0m
+[0;32mI (471) boot: Loaded app from partition at offset 0x10000[0m
+[0;32mI (471) boot: Disabling RNG early entropy source...[0m
+[0;32mI (481) octal_psram: vendor id    : 0x0d (AP)[0m
+[0;32mI (481) octal_psram: dev id       : 0x02 (generation 3)[0m
+[0;32mI (482) octal_psram: density      : 0x03 (64 Mbit)[0m
+[0;32mI (484) octal_psram: good-die     : 0x01 (Pass)[0m
+[0;32mI (488) octal_psram: Latency      : 0x01 (Fixed)[0m
+[0;32mI (492) octal_psram: VCC          : 0x01 (3V)[0m
+[0;32mI (496) octal_psram: SRF          : 0x01 (Fast Refresh)[0m
+[0;32mI (501) octal_psram: BurstType    : 0x01 (Hybrid Wrap)[0m
+[0;32mI (506) octal_psram: BurstLen     : 0x01 (32 Byte)[0m
+[0;32mI (511) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)[0m
+[0;32mI (516) octal_psram: DriveStrength: 0x00 (1/1)[0m
+[0;32mI (520) esp_psram: Found 8MB PSRAM device[0m
+[0;32mI (524) esp_psram: Speed: 40MHz[0m
+[0;32mI (527) cpu_start: Multicore app[0m
+[0;32mI (1260) esp_psram: SPI SRAM memory test OK[0m
+[0;32mI (1269) cpu_start: GPIO 44 and 43 are used as console UART I/O pins[0m
+[0;32mI (1269) cpu_start: Pro cpu start user code[0m
+[0;32mI (1269) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (1271) app_init: Application information:[0m
+[0;32mI (1275) app_init: Project name:     HealthSync[0m
+[0;32mI (1279) app_init: App version:      0.1.0[0m
+[0;32mI (1283) app_init: Compile time:     Dec 25 2026 20:19:18[0m
+[0;32mI (1288) app_init: ELF file SHA256:  dfe45338e...[0m
+[0;32mI (1293) app_init: ESP-IDF:          v5.5.5[0m
+[0;32mI (1297) efuse_init: Min chip rev:     v0.0[0m
+[0;32mI (1301) efuse_init: Max chip rev:     v0.99 [0m
+[0;32mI (1305) efuse_init: Chip rev:         v0.2[0m
+[0;32mI (1309) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (1315) heap_init: At 3FCB88A8 len 00030E68 (195 KiB): RAM[0m
+[0;32mI (1320) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM[0m
+[0;32mI (1325) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM[0m
+[0;32mI (1331) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM[0m
+[0;32mI (1336) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator[0m
+[0;32mI (1344) spi_flash: detected chip: generic[0m
+[0;32mI (1347) spi_flash: flash io: dio[0m
+[0;32mI (1350) sleep_gpio: Configure to isolate all GPIO pins in sleep state[0m
+[0;32mI (1356) sleep_gpio: Enable automatic switching of GPIO sleep configuration[0m
+[0;32mI (1372) main_task: Started on CPU0[0m
+[0;32mI (1372) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations[0m
+[0;32mI (1382) main_task: Calling app_main()[0m
+[0;32mI (1382) MAIN_APP: Starting HealthSync Watch System...[0m
+[0;32mI (1402) MAIN_APP: Initializing BSP I2C bus...[0m
+[0;33mW (1402) i2c.master: Please check pull-up resistances whether be connected properly. Otherwise unexpected behavior would happen. For more detailed information, please read docs[0m
+[0;32mI (1412) BOARD_POWER: Power-cycling display and touch via TCA9554...[0m
+[0;32mI (1722) BOARD_POWER: Peripheral power reset complete.[0m
+[0;32mI (1822) SYS_RESET: GPIO0 BOOT button software reset initialized[0m
+[0;32mI (1822) SENSOR_HUB: MAX30205 I2C probe: ESP_OK[0m
+[0;32mI (1872) SENSOR_HUB: MAX30102 PPG driver initialized successfully[0m
+[0;32mI (1872) ESP32-S3-Touch-AMOLED-1.8: Initialize SPI bus[0m
+[0;32mI (1872) sh8601: LCD panel create success, version: 2.0.0[0m
+[0;32mI (2102) CST816S: IC id: 183[0m
+[0;32mI (2222) ES8311: Work in Slave mode[0m
+[0;32mI (2222) SOS_MANAGER: SOS Manager initialized successfully.[0m
+[0;32mI (2282) UI_MANAGER: UI manager initialized[0m
+[0;32mI (2282) BLE_INIT: BT controller compile version [51d9dfd][0m
+[0;32mI (2292) BLE_INIT: Using main XTAL as clock source[0m
+[0;32mI (2292) BLE_INIT: Feature Config, ADV:1, BLE_50:1, DTM:1, SCAN:1, CCA:0, SMP:1, CONNECT:1[0m
+[0;32mI (2292) BLE_INIT: Bluetooth MAC: 28:84:85:8d:56:2a[0m
+[0;32mI (2302) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10[0m
+[0;32mI (2342) NimBLE: GAP procedure initiated: stop advertising.[0m
+
+[0;32mI (2352) SENSOR_HUB: Sensor task started on 50 Hz nominal periodic schedule[0m
+[0;32mI (2352) SENSOR_MONITOR: Waiting for valid PPG readings...[0m
+[0;32mI (2352) MAIN_APP: HealthSync Watch initialization complete.[0m
+[0;32mI (4412) SENSOR_HUB: MAX30102 PPG enabled[0m
+[0;32mI (4442) SENSOR_MONITOR: PPG detected. Starting raw CSV logging.[0m
+PPG_RAW,elapsed_ms,red,ir,heart_rate_bpm,heart_rate_valid,spo2_percent,spo2_valid,spo2_reason,red_dc,ir_dc,red_acdc_ppm,ir_acdc_ppm,ratio_x10000,median_ratio_x10000,hr_window_bpm_x10,hr_peak_count,hr_interval_count,hr_consistent_interval_count,hr_median_interval_samples_x10,hr_i0,hr_i1,hr_i2,hr_i3,hr_i4,hr_i5,hr_i6,hr_i7,hr_i8,hr_i9
+PPG_RAW,0,73466,73473,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,1019,97731,161132,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,2019,97711,161106,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,3039,97747,161237,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,4039,97741,161199,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,5059,97731,161171,0,0,0,0,7,97597,160422,21816,46217,4720,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,6059,97749,161208,0,0,0,0,7,97731,161174,176,342,5147,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,7059,97707,161114,0,0,0,0,7,97732,161179,174,315,5509,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,8059,97697,161084,0,0,0,0,7,97730,161173,161,286,5627,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,9059,97721,161181,0,0,98,1,1,97724,161158,161,294,5469,5469,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,10059,97743,161309,0,0,98,1,1,97720,161160,170,322,5274,5372,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,11059,97684,161141,0,0,98,1,1,97716,161169,175,313,5575,5469,0,3,1,0,0,80,0,0,0,0,0,0,0,0,0
+PPG_RAW,12059,97648,161008,75,1,98,1,1,97705,161156,218,409,5336,5403,748,6,5,5,800,81,80,77,84,79,0,0,0,0,0
+PPG_RAW,13059,97650,161026,75,1,98,1,1,97691,161132,212,432,4900,5336,759,6,5,5,790,80,77,84,79,75,0,0,0,0,0
+PPG_RAW,14059,97666,161016,76,1,98,1,1,97679,161105,203,335,6057,5403,772,5,4,4,770,84,79,75,73,0,0,0,0,0,0
+PPG_RAW,15059,97650,160916,78,1,98,1,1,97666,161054,239,368,6497,5469,822,7,5,5,750,79,75,73,78,60,0,0,0,0,0
+PPG_RAW,16059,97642,160915,78,1,98,1,1,97655,161001,188,322,5858,5489,800,7,5,4,740,75,73,78,56,74,0,0,0,0,0
+PPG_RAW,17079,97655,160933,79,1,98,1,1,97650,160961,191,344,5557,5509,808,7,5,4,730,73,78,56,74,72,0,0,0,0,0
+PPG_RAW,18079,97655,160874,79,1,98,1,1,97651,160934,188,368,5105,5489,787,7,5,4,740,58,74,72,81,78,0,0,0,0,0
+PPG_RAW,19099,97683,160970,79,1,98,1,1,97657,160922,221,417,5307,5469,794,6,5,5,740,74,72,81,78,73,0,0,0,0,0
+PPG_RAW,20099,97700,161028,79,1,98,1,1,97662,160923,208,414,5034,5469,785,6,5,5,780,72,81,78,73,78,0,0,0,0,0
+PPG_RAW,21099,97648,160811,79,1,98,1,1,97665,160914,231,424,5458,5469,787,6,5,5,770,78,73,78,75,77,0,0,0,0,0
+PPG_RAW,22099,97656,160885,79,1,98,1,1,97667,160908,233,437,5342,5458,800,6,5,5,750,73,78,75,77,72,0,0,0,0,0
+PPG_RAW,23099,97711,161080,79,1,98,1,1,97673,160925,215,432,4969,5342,792,6,5,5,770,78,75,77,72,77,0,0,0,0,0
+PPG_RAW,24119,97744,161158,79,1,98,1,1,97682,160955,275,556,4959,5336,783,6,5,5,770,77,72,77,81,76,0,0,0,0,0
+PPG_RAW,25119,97745,161221,79,1,98,1,1,97694,161005,223,454,4919,5336,787,6,5,5,760,72,77,81,76,75,0,0,0,0,0
+PPG_RAW,26119,97721,161232,79,1,98,1,1,97709,161075,261,396,6579,5336,777,5,4,4,765,77,81,76,75,0,0,0,0,0,0
+PPG_RAW,27119,97689,161245,78,1,98,1,1,97716,161144,353,495,7118,5342,776,5,3,3,760,81,76,75,0,0,0,0,0,0,0
+PPG_RAW,28140,97661,161145,78,1,98,1,1,97712,161183,297,460,6448,5458,786,5,3,3,770,75,77,77,0,0,0,0,0,0,0
+PPG_RAW,29159,97711,161315,78,1,98,1,1,97706,161213,292,400,7292,5458,776,5,3,3,770,77,77,78,0,0,0,0,0,0,0
+PPG_RAW,30179,97799,161578,78,1,98,1,1,97706,161256,412,578,7123,5458,769,5,4,4,775,77,77,78,80,0,0,0,0,0,0

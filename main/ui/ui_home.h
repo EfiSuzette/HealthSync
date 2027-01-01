@@ -13,7 +13,6 @@ typedef struct {
     ui_event_cb_t open_motion;
     ui_event_cb_t open_temperature;
     ui_event_cb_t open_sos;
-    ui_event_cb_t open_voice;
     ui_event_cb_t open_apps;
 } ui_home_navigation_t;
 
@@ -34,6 +33,7 @@ void ui_home_set_vitals(
     bool heart_rate_valid,
     uint8_t spo2_percent,
     bool spo2_valid);
+void ui_home_set_temperature(float temp_c, bool temp_valid);
 
 void ui_home_set_datetime(const char *time_text, const char *date_text);
 

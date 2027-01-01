@@ -1,10 +1,12 @@
 #include "sos_audio.h"
+#include "voice_input.h"
 
 #include "bsp/esp32_s3_touch_amoled_1_8.h"
 #include "esp_codec_dev.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/semphr.h"
 
 #include <stdint.h>
 #include <string.h>
@@ -20,7 +22,16 @@
 static const char *TAG = "SOS_AUDIO";
 static esp_codec_dev_handle_t g_speaker = NULL;
 static TaskHandle_t g_audio_task = NULL;
+static SemaphoreHandle_t g_codec_owner = NULL;
+static portMUX_TYPE g_request_lock = portMUX_INITIALIZER_UNLOCKED;
+static bool g_sos_requested;
 static int16_t g_audio_frame[SOS_AUDIO_FRAME_SAMPLES];
+
+static bool try_claim_sos_codec(void)
+{
+    return g_codec_owner != NULL &&
+        xSemaphoreTake(g_codec_owner, 0) == pdTRUE;
+}
 
 static void prepare_tone_frame(void)
 {
@@ -50,6 +61,8 @@ static bool open_speaker(void)
 
     if (esp_codec_dev_open(g_speaker, &format) != ESP_CODEC_DEV_OK) {
         ESP_LOGE(TAG, "Could not open speaker output");
+        // Roll back partial codec/I2S enablement before handing ownership back.
+        esp_codec_dev_close(g_speaker);
         return false;
     }
 
@@ -81,8 +94,25 @@ static void sos_audio_task(void *arg)
                 continue;
             }
 
+            // Stop microphone capture before SOS takes the shared ES8311/I2S codec.
+            voice_input_cancel();
+            while (!try_claim_sos_codec()) {
+                vTaskDelay(pdMS_TO_TICKS(20));
+                if (xTaskNotifyWait(0, UINT32_MAX, &command, 0) == pdTRUE &&
+                    command == 0) {
+                    active = false;
+                }
+                if (!active) {
+                    break;
+                }
+            }
+            if (!active) {
+                continue;
+            }
+
             speaker_open = open_speaker();
             if (!speaker_open) {
+                xSemaphoreGive(g_codec_owner);
                 active = false;
                 continue;
             }
@@ -119,6 +149,7 @@ static void sos_audio_task(void *arg)
         if (!active && speaker_open) {
             esp_codec_dev_close(g_speaker);
             speaker_open = false;
+            xSemaphoreGive(g_codec_owner);
         }
     }
 }
@@ -128,6 +159,13 @@ esp_err_t sos_audio_init(void)
     if (g_audio_task != NULL) {
         return ESP_OK;
     }
+
+    // Keep codec ownership exclusive while the SOS speaker is active.
+    g_codec_owner = xSemaphoreCreateBinary();
+    if (g_codec_owner == NULL) {
+        return ESP_ERR_NO_MEM;
+    }
+    xSemaphoreGive(g_codec_owner);
 
     // The board's ES8311 codec drives its built-in speaker through I2S.
     g_speaker = bsp_audio_codec_speaker_init();
@@ -154,10 +192,46 @@ esp_err_t sos_audio_init(void)
 
 void sos_audio_set_active(bool active)
 {
+    // Publish the request before notifying the audio task.
+    portENTER_CRITICAL(&g_request_lock);
+    g_sos_requested = active;
+    portEXIT_CRITICAL(&g_request_lock);
+
     if (g_audio_task != NULL) {
         xTaskNotify(
             g_audio_task,
             active ? 1U : 0U,
             eSetValueWithOverwrite);
+    }
+}
+
+bool sos_audio_is_requested(void)
+{
+    bool requested;
+    portENTER_CRITICAL(&g_request_lock);
+    requested = g_sos_requested;
+    portEXIT_CRITICAL(&g_request_lock);
+    return requested;
+}
+
+bool sos_audio_try_acquire_voice(void)
+{
+    if (g_codec_owner == NULL || sos_audio_is_requested() ||
+        xSemaphoreTake(g_codec_owner, 0) != pdTRUE) {
+        return false;
+    }
+
+    // SOS may be requested while the semaphore is being acquired.
+    if (sos_audio_is_requested()) {
+        xSemaphoreGive(g_codec_owner);
+        return false;
+    }
+    return true;
+}
+
+void sos_audio_release_voice(void)
+{
+    if (g_codec_owner != NULL) {
+        xSemaphoreGive(g_codec_owner);
     }
 }

@@ -1,6 +1,6 @@
-set(CMAKE_HOST_SYSTEM "Linux-7.0.0-44-generic")
+set(CMAKE_HOST_SYSTEM "Linux-7.0.0-48-generic")
 set(CMAKE_HOST_SYSTEM_NAME "Linux")
-set(CMAKE_HOST_SYSTEM_VERSION "7.0.0-44-generic")
+set(CMAKE_HOST_SYSTEM_VERSION "7.0.0-48-generic")
 set(CMAKE_HOST_SYSTEM_PROCESSOR "x86_64")
 
 include("/home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/bootloader/toolchain/toolchain-esp32s3.cmake")

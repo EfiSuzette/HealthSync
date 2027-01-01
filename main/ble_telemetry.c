@@ -1,21 +1,25 @@
 #include "ble_telemetry.h"
 #include "step_counter.h"
 #include "sos_manager.h"
+#include "voice_journal.h"
 #include "esp_log.h"
+#include "host/ble_att.h"
 #include "host/ble_hs.h"
 #include "host/util/util.h"
 #include "services/gap/ble_svc_gap.h"
 #include "services/gatt/ble_svc_gatt.h"
 #include "nimble/nimble_port.h"
 #include "nimble/nimble_port_freertos.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
+#include "freertos/task.h"
+#include "esp_timer.h"
 #include <stdio.h>
 #include <stdatomic.h>
 #include <string.h>
 #include <sys/time.h>
 
 #include "rtc_pcf85063.h"
-#include "symptom_journal.h"
-#include "voice_commands.h"
 
 static const char *TAG = "BLE_TELEMETRY";
 #define DEVICE_NAME "HealthSync Watch"
@@ -36,49 +40,260 @@ static const ble_uuid128_t g_sos_char_uuid =
     BLE_UUID128_INIT(0x10, 0x6d, 0x3a, 0x92, 0x8b, 0x44, 0x4f, 0x21,
                      0xa7, 0x35, 0x62, 0x0c, 0xd9, 0x11, 0x5e, 0x80);
 
-// Voice-result characteristic UUID:
-// d5a17b21-6e4c-4f83-9a22-7c4d31b6e001
-static const ble_uuid128_t g_voice_char_uuid =
-    BLE_UUID128_INIT(0x01, 0xe0, 0xb6, 0x31,
-                     0x4d, 0x7c, 0x22, 0x9a,
-                     0x83, 0x4f, 0x4c, 0x6e,
-                     0x21, 0x7b, 0xa1, 0xd5);
-
 static const ble_uuid128_t g_time_sync_char_uuid =
     BLE_UUID128_INIT(0x01, 0x00, 0xb7, 0xc2,
                      0x40, 0x5a, 0x70, 0x8d,
                      0x92, 0x4b, 0x31, 0x6a,
                      0x01, 0x00, 0x0f, 0x8c);
 
-static const ble_uuid128_t g_journal_char_uuid =
-    BLE_UUID128_INIT(0x02, 0xe0, 0xb6, 0x31,
-                     0x4d, 0x7c, 0x22, 0x9a,
-                     0x83, 0x4f, 0x4c, 0x6e,
-                     0x21, 0x7b, 0xa1, 0xd5);
+// These canonical UUIDs are 4fafc203-... (transfer) and 4fafc204-... (ACK).
+static const ble_uuid128_t g_journal_transfer_char_uuid =
+    BLE_UUID128_INIT(0x4b, 0x91, 0x31, 0xc3, 0xc9, 0xc5, 0xcc, 0x8f,
+                     0x9e, 0x45, 0xb5, 0x1f, 0x03, 0xc2, 0xaf, 0x4f);
 static const ble_uuid128_t g_journal_ack_char_uuid =
-    BLE_UUID128_INIT(0x03, 0xe0, 0xb6, 0x31,
-                     0x4d, 0x7c, 0x22, 0x9a,
-                     0x83, 0x4f, 0x4c, 0x6e,
-                     0x21, 0x7b, 0xa1, 0xd5);
+    BLE_UUID128_INIT(0x4b, 0x91, 0x31, 0xc3, 0xc9, 0xc5, 0xcc, 0x8f,
+                     0x9e, 0x45, 0xb5, 0x1f, 0x04, 0xc2, 0xaf, 0x4f);
 
 static uint16_t g_sensor_val_handle;
 static uint16_t g_step_val_handle;
 static uint16_t g_sos_val_handle;
-static uint16_t g_voice_val_handle;
 static uint16_t g_time_sync_val_handle;
-static uint16_t g_journal_val_handle;
+static uint16_t g_journal_transfer_val_handle;
 static uint16_t g_journal_ack_val_handle;
 static uint16_t g_conn_handle = BLE_HS_CONN_HANDLE_NONE;
 static uint8_t g_own_addr_type;
 static _Atomic bool g_sharing_enabled;
 static _Atomic bool g_connected;
-static _Atomic bool g_journal_notify_enabled;
-static _Atomic bool g_journal_syncing;
 static ble_telemetry_state_cb_t g_state_callback;
+static SemaphoreHandle_t g_journal_tx_mutex;
+static TaskHandle_t g_journal_tx_task;
+static bool g_journal_notifications_enabled;
+static bool g_journal_waiting_for_ack;
+static uint8_t g_journal_active_entry_id[VOICE_JOURNAL_ID_SIZE];
+static uint16_t g_journal_transfer_token;
+static int64_t g_journal_last_send_us;
+
+#define JOURNAL_PROTOCOL_VERSION 1
+#define JOURNAL_FRAME_HEADER_SIZE 5
+#define JOURNAL_ACK_SIZE 17
+#define JOURNAL_RETRY_MS 5000
+#define JOURNAL_MAX_RECORD_SIZE \
+    (28 + VOICE_JOURNAL_MAX_SYMPTOMS)
+#define JOURNAL_MAX_PACKET_SIZE \
+    (JOURNAL_FRAME_HEADER_SIZE + JOURNAL_MAX_RECORD_SIZE)
+
+static void write_u64_le(uint8_t *dst, uint64_t value)
+{
+    for (size_t i = 0; i < 8; i++) {
+        dst[i] = (uint8_t)(value >> (i * 8));
+    }
+}
+
+static size_t encode_journal_record(
+    const voice_journal_entry_t *entry,
+    uint8_t *record,
+    size_t record_capacity)
+{
+    size_t record_size = 28U + entry->symptom_count;
+    if (record_size > record_capacity ||
+        entry->symptom_count == 0 ||
+        entry->symptom_count > VOICE_JOURNAL_MAX_SYMPTOMS) {
+        return 0;
+    }
+
+    memcpy(record, entry->entry_id, VOICE_JOURNAL_ID_SIZE);
+    record[16] = entry->catalog_version;
+    write_u64_le(record + 17, entry->recorded_at_ms);
+    record[25] = (uint8_t)entry->utc_offset_minutes;
+    record[26] = (uint8_t)((uint16_t)entry->utc_offset_minutes >> 8);
+    record[27] = entry->symptom_count;
+    memcpy(record + 28, entry->symptom_codes, entry->symptom_count);
+    return record_size;
+}
+
+static int journal_ack_access(
+    uint16_t attr_handle,
+    struct ble_gatt_access_ctxt *ctxt)
+{
+    if (attr_handle != g_journal_ack_val_handle ||
+        ctxt->op != BLE_GATT_ACCESS_OP_WRITE_CHR) {
+        return BLE_ATT_ERR_UNLIKELY;
+    }
+    if (OS_MBUF_PKTLEN(ctxt->om) != JOURNAL_ACK_SIZE) {
+        return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
+    }
+
+    uint8_t ack[JOURNAL_ACK_SIZE];
+    if (os_mbuf_copydata(ctxt->om, 0, sizeof(ack), ack) != 0 ||
+        ack[0] != JOURNAL_PROTOCOL_VERSION) {
+        return BLE_ATT_ERR_UNLIKELY;
+    }
+
+    if (g_journal_tx_mutex == NULL ||
+        xSemaphoreTake(g_journal_tx_mutex, portMAX_DELAY) != pdTRUE) {
+        return BLE_ATT_ERR_UNLIKELY;
+    }
+    bool matches_active = g_journal_waiting_for_ack &&
+        memcmp(g_journal_active_entry_id, ack + 1,
+               VOICE_JOURNAL_ID_SIZE) == 0;
+    xSemaphoreGive(g_journal_tx_mutex);
+    if (!matches_active) {
+        return 0; // A stale or repeated ACK cannot remove another entry.
+    }
+
+    esp_err_t err = voice_journal_acknowledge(ack + 1);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Could not commit journal ACK: %s",
+                 esp_err_to_name(err));
+        return BLE_ATT_ERR_UNLIKELY;
+    }
+    if (xSemaphoreTake(g_journal_tx_mutex, portMAX_DELAY) == pdTRUE) {
+        if (memcmp(g_journal_active_entry_id, ack + 1,
+                   VOICE_JOURNAL_ID_SIZE) == 0) {
+            g_journal_waiting_for_ack = false;
+        }
+        xSemaphoreGive(g_journal_tx_mutex);
+    }
+    ESP_LOGI(TAG, "Journal entry acknowledged and removed");
+    return 0;
+}
+
+static int journal_chr_access_cb(
+    uint16_t conn_handle,
+    uint16_t attr_handle,
+    struct ble_gatt_access_ctxt *ctxt,
+    void *arg)
+{
+    (void)conn_handle;
+    (void)arg;
+    return journal_ack_access(attr_handle, ctxt);
+}
+
+static void send_journal_entry(
+    uint16_t conn_handle,
+    uint16_t transfer_token,
+    const voice_journal_entry_t *entry)
+{
+    uint8_t record[JOURNAL_MAX_RECORD_SIZE];
+    size_t record_size = encode_journal_record(
+        entry, record, sizeof(record));
+    uint16_t mtu = ble_att_mtu(conn_handle);
+    if (record_size == 0 || mtu <= JOURNAL_FRAME_HEADER_SIZE + 3) {
+        ESP_LOGE(TAG, "Journal record or negotiated MTU is invalid");
+        return;
+    }
+
+    size_t segment_capacity = mtu - 3 - JOURNAL_FRAME_HEADER_SIZE;
+    size_t fragment_count =
+        (record_size + segment_capacity - 1) / segment_capacity;
+    if (fragment_count == 0 || fragment_count > UINT8_MAX) {
+        ESP_LOGE(TAG, "Journal record needs too many fragments");
+        return;
+    }
+
+    size_t record_offset = 0;
+    for (size_t fragment = 0; fragment < fragment_count; fragment++) {
+        uint8_t packet[JOURNAL_MAX_PACKET_SIZE];
+        size_t segment_size = record_size - record_offset;
+        if (segment_size > segment_capacity) {
+            segment_size = segment_capacity;
+        }
+        packet[0] = JOURNAL_PROTOCOL_VERSION;
+        packet[1] = (uint8_t)(transfer_token & 0xff);
+        packet[2] = (uint8_t)(transfer_token >> 8);
+        packet[3] = (uint8_t)fragment;
+        packet[4] = (uint8_t)fragment_count;
+        memcpy(packet + JOURNAL_FRAME_HEADER_SIZE,
+               record + record_offset, segment_size);
+
+        struct os_mbuf *om = ble_hs_mbuf_from_flat(
+            packet, JOURNAL_FRAME_HEADER_SIZE + segment_size);
+        if (om == NULL) {
+            ESP_LOGE(TAG, "Could not allocate journal notification buffer");
+            return;
+        }
+        int rc = ble_gatts_notify_custom(
+            conn_handle, g_journal_transfer_val_handle, om);
+        if (rc != 0) {
+            if (rc == BLE_HS_ENOTSUP) {
+                os_mbuf_free_chain(om);
+            }
+            ESP_LOGW(TAG, "Journal notification failed: rc=%d", rc);
+            return;
+        }
+        record_offset += segment_size;
+    }
+}
+
+static void journal_tx_task(void *arg)
+{
+    (void)arg;
+    for (;;) {
+        vTaskDelay(pdMS_TO_TICKS(250));
+        if (g_journal_tx_mutex == NULL ||
+            xSemaphoreTake(g_journal_tx_mutex, 0) != pdTRUE) {
+            continue;
+        }
+
+        int64_t now_us = esp_timer_get_time();
+        bool connected = g_conn_handle != BLE_HS_CONN_HANDLE_NONE &&
+            atomic_load_explicit(&g_connected, memory_order_relaxed);
+        bool timed_out = !g_journal_waiting_for_ack ||
+            now_us - g_journal_last_send_us >=
+                ((int64_t)JOURNAL_RETRY_MS * 1000);
+        bool should_send = connected && g_journal_notifications_enabled &&
+            timed_out;
+        uint16_t conn_handle = g_conn_handle;
+        xSemaphoreGive(g_journal_tx_mutex);
+        if (!should_send) {
+            continue;
+        }
+
+        voice_journal_entry_t entry;
+        esp_err_t err = voice_journal_get_oldest(&entry);
+        if (err == ESP_ERR_NOT_FOUND) {
+            if (xSemaphoreTake(g_journal_tx_mutex, portMAX_DELAY) == pdTRUE) {
+                g_journal_waiting_for_ack = false;
+                xSemaphoreGive(g_journal_tx_mutex);
+            }
+            continue;
+        }
+        if (err != ESP_OK) {
+            ESP_LOGE(TAG, "Could not read pending journal entry: %s",
+                     esp_err_to_name(err));
+            vTaskDelay(pdMS_TO_TICKS(JOURNAL_RETRY_MS));
+            continue;
+        }
+
+        if (xSemaphoreTake(g_journal_tx_mutex, portMAX_DELAY) != pdTRUE) {
+            continue;
+        }
+        if (g_conn_handle != conn_handle || !g_journal_notifications_enabled) {
+            xSemaphoreGive(g_journal_tx_mutex);
+            continue;
+        }
+        g_journal_transfer_token++;
+        uint16_t token = g_journal_transfer_token;
+        memcpy(g_journal_active_entry_id, entry.entry_id,
+               VOICE_JOURNAL_ID_SIZE);
+        g_journal_waiting_for_ack = true;
+        g_journal_last_send_us = now_us;
+        xSemaphoreGive(g_journal_tx_mutex);
+
+        // Retry the entire entry with a fresh token if its ACK does not arrive.
+        send_journal_entry(conn_handle, token, &entry);
+        if (xSemaphoreTake(g_journal_tx_mutex, portMAX_DELAY) == pdTRUE) {
+            if (g_journal_waiting_for_ack &&
+                g_journal_transfer_token == token) {
+                g_journal_last_send_us = esp_timer_get_time();
+            }
+            xSemaphoreGive(g_journal_tx_mutex);
+        }
+    }
+}
 
 #define SENSOR_PACKET_V2_SIZE 20
 #define SENSOR_PACKET_V2_VERSION 2
-#define JOURNAL_PACKET_VERSION 2
 
 #define SENSOR_FLAG_HR_VALID    (1u << 0)
 #define SENSOR_FLAG_SPO2_VALID  (1u << 1)
@@ -153,31 +368,12 @@ static void print_packet_hex(const uint8_t *packet, size_t len)
 static int sensor_chr_access_cb(uint16_t conn_handle, uint16_t attr_handle,
                                 struct ble_gatt_access_ctxt *ctxt, void *arg)
 {
-    if (attr_handle == g_journal_ack_val_handle) {
-        if (ctxt->op != BLE_GATT_ACCESS_OP_WRITE_CHR ||
-            OS_MBUF_PKTLEN(ctxt->om) != 4) {
-            return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
-        }
-
-        uint8_t bytes[4];
-        if (os_mbuf_copydata(ctxt->om, 0, sizeof(bytes), bytes) != 0) {
-            return BLE_ATT_ERR_UNLIKELY;
-        }
-        uint32_t session_id = (uint32_t)bytes[0] |
-            ((uint32_t)bytes[1] << 8) |
-            ((uint32_t)bytes[2] << 16) |
-            ((uint32_t)bytes[3] << 24);
-        esp_err_t err = symptom_journal_acknowledge(session_id);
-        return (err == ESP_OK || err == ESP_ERR_NOT_FOUND)
-            ? 0 : BLE_ATT_ERR_UNLIKELY;
-    }
-
     if (attr_handle == g_sensor_val_handle) {
         if (ctxt->op != BLE_GATT_ACCESS_OP_READ_CHR) {
             return BLE_ATT_ERR_UNLIKELY;
         }
         sensor_readings_t current_readings;
-        sensor_hub_get_readings(&current_readings);
+        sensor_hub_get_ble_readings(&current_readings);
         uint8_t packet[SENSOR_PACKET_V2_SIZE];
         create_sensor_packet_from_readings(&current_readings, packet);
         return os_mbuf_append(ctxt->om, packet, sizeof(packet)) == 0 ? 0 : BLE_ATT_ERR_INSUFFICIENT_RES;
@@ -279,26 +475,20 @@ static const struct ble_gatt_svc_def g_gatt_svcs[] = {
                 .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_NOTIFY,
             },
             {
-                .uuid = &g_voice_char_uuid.u,
-                .access_cb = sensor_chr_access_cb,
-                .val_handle = &g_voice_val_handle,
-                .flags = BLE_GATT_CHR_F_NOTIFY,
-            },
-            {
                 .uuid = &g_time_sync_char_uuid.u,
                 .access_cb = sensor_chr_access_cb,
                 .val_handle = &g_time_sync_val_handle,
                 .flags = BLE_GATT_CHR_F_WRITE,
             },
             {
-                .uuid = &g_journal_char_uuid.u,
-                .access_cb = sensor_chr_access_cb,
-                .val_handle = &g_journal_val_handle,
+                .uuid = &g_journal_transfer_char_uuid.u,
+                .access_cb = journal_chr_access_cb,
+                .val_handle = &g_journal_transfer_val_handle,
                 .flags = BLE_GATT_CHR_F_NOTIFY,
             },
             {
                 .uuid = &g_journal_ack_char_uuid.u,
-                .access_cb = sensor_chr_access_cb,
+                .access_cb = journal_chr_access_cb,
                 .val_handle = &g_journal_ack_val_handle,
                 .flags = BLE_GATT_CHR_F_WRITE,
             },
@@ -320,10 +510,14 @@ static int ble_gap_event_cb(struct ble_gap_event *event, void *arg)
     switch (event->type) {
     case BLE_GAP_EVENT_CONNECT:
         if (event->connect.status == 0) {
+            if (xSemaphoreTake(g_journal_tx_mutex, portMAX_DELAY) == pdTRUE) {
+                g_journal_notifications_enabled = false;
+                g_journal_waiting_for_ack = false;
+                g_journal_last_send_us = 0;
+                xSemaphoreGive(g_journal_tx_mutex);
+            }
             g_conn_handle = event->connect.conn_handle;
             atomic_store_explicit(&g_connected, true, memory_order_relaxed);
-            atomic_store_explicit(&g_journal_notify_enabled, false,
-                                  memory_order_relaxed);
             ESP_LOGI(TAG, "BLE Client Connected!");
             report_ble_state(BLE_TELEMETRY_STATE_CONNECTED);
         } else {
@@ -336,10 +530,14 @@ static int ble_gap_event_cb(struct ble_gap_event *event, void *arg)
         }
         break;
     case BLE_GAP_EVENT_DISCONNECT:
+        if (xSemaphoreTake(g_journal_tx_mutex, portMAX_DELAY) == pdTRUE) {
+            g_journal_notifications_enabled = false;
+            g_journal_waiting_for_ack = false;
+            g_journal_last_send_us = 0;
+            xSemaphoreGive(g_journal_tx_mutex);
+        }
         g_conn_handle = BLE_HS_CONN_HANDLE_NONE;
         atomic_store_explicit(&g_connected, false, memory_order_relaxed);
-        atomic_store_explicit(&g_journal_notify_enabled, false,
-                              memory_order_relaxed);
         ESP_LOGI(TAG, "BLE Disconnected.");
         if (atomic_load_explicit(
                 &g_sharing_enabled, memory_order_relaxed)) {
@@ -349,10 +547,15 @@ static int ble_gap_event_cb(struct ble_gap_event *event, void *arg)
         }
         break;
     case BLE_GAP_EVENT_SUBSCRIBE:
-        if (event->subscribe.attr_handle == g_journal_val_handle) {
-            atomic_store_explicit(&g_journal_notify_enabled,
-                                  event->subscribe.cur_notify,
-                                  memory_order_relaxed);
+        if (event->subscribe.attr_handle == g_journal_transfer_val_handle &&
+            xSemaphoreTake(g_journal_tx_mutex, portMAX_DELAY) == pdTRUE) {
+            g_journal_notifications_enabled =
+                event->subscribe.cur_notify != 0;
+            g_journal_waiting_for_ack = false;
+            if (g_journal_notifications_enabled) {
+                g_journal_last_send_us = 0;
+            }
+            xSemaphoreGive(g_journal_tx_mutex);
         }
         break;
     }
@@ -406,8 +609,6 @@ void ble_telemetry_stop(void)
     atomic_store_explicit(
         &g_sharing_enabled, false, memory_order_relaxed);
     atomic_store_explicit(&g_connected, false, memory_order_relaxed);
-    atomic_store_explicit(&g_journal_notify_enabled, false,
-                          memory_order_relaxed);
     if (g_conn_handle != BLE_HS_CONN_HANDLE_NONE) {
         ble_gap_terminate(g_conn_handle, BLE_ERR_REM_USER_CONN_TERM);
         g_conn_handle = BLE_HS_CONN_HANDLE_NONE;
@@ -442,6 +643,10 @@ static void nimble_host_task(void *param)
 
 esp_err_t ble_telemetry_init(void)
 {
+    g_journal_tx_mutex = xSemaphoreCreateMutex();
+    if (g_journal_tx_mutex == NULL) {
+        return ESP_ERR_NO_MEM;
+    }
     nimble_port_init();
     ble_hs_cfg.sync_cb = nimble_on_sync;
     ble_svc_gap_init();
@@ -451,6 +656,12 @@ esp_err_t ble_telemetry_init(void)
     ble_svc_gap_device_name_set(DEVICE_NAME);
 
     nimble_port_freertos_init(nimble_host_task);
+    if (xTaskCreate(journal_tx_task, "journal_tx", 4096, NULL,
+                    tskIDLE_PRIORITY + 1, &g_journal_tx_task) != pdPASS) {
+        vSemaphoreDelete(g_journal_tx_mutex);
+        g_journal_tx_mutex = NULL;
+        return ESP_ERR_NO_MEM;
+    }
     return ESP_OK;
 }
 
@@ -510,133 +721,4 @@ void ble_telemetry_notify_sos_status(bool active)
     if (rc != 0) {
         ESP_LOGE(TAG, "Failed to send SOS status notification; rc=%d", rc);
     }
-}
-
-void ble_telemetry_notify_voice_text(const char *text)
-{
-    if (g_conn_handle == BLE_HS_CONN_HANDLE_NONE || text == NULL || text[0] == '\0') {
-        return;
-    }
-
-    size_t len = strlen(text);
-
-    // Default BLE MTU 23 allows up to 20 notification value bytes.
-    if (len > 20) {
-        ESP_LOGW(TAG, "Voice text is too long for one notification");
-        return;
-    }
-
-    struct os_mbuf *om = ble_hs_mbuf_from_flat(text, len);
-    if (om == NULL) {
-        ESP_LOGE(TAG, "Failed to allocate mbuf for voice text");
-        return;
-    }
-
-    int rc = ble_gatts_notify_custom(g_conn_handle, g_voice_val_handle, om);
-    if (rc != 0) {
-        ESP_LOGE(TAG, "Failed to send voice text notification; rc=%d", rc);
-    }
-}
-
-static int notify_journal_packet(const uint8_t *packet, size_t length)
-{
-    if (!ble_telemetry_is_connected() ||
-        !atomic_load_explicit(&g_journal_notify_enabled, memory_order_relaxed)) {
-        return BLE_HS_ENOTCONN;
-    }
-
-    struct os_mbuf *om = ble_hs_mbuf_from_flat(packet, length);
-    if (om == NULL) {
-        return BLE_HS_ENOMEM;
-    }
-    return ble_gatts_notify_custom(g_conn_handle, g_journal_val_handle, om);
-}
-
-static void write_uint32_le(uint8_t *buffer, size_t offset, uint32_t value)
-{
-    for (unsigned int i = 0; i < 4; i++) {
-        buffer[offset + i] = (uint8_t)(value >> (8U * i));
-    }
-}
-
-void ble_telemetry_sync_symptom_journal(void)
-{
-    bool expected = false;
-    if (!ble_telemetry_is_connected() ||
-        !atomic_load_explicit(&g_journal_notify_enabled, memory_order_relaxed) ||
-        !atomic_compare_exchange_strong_explicit(
-            &g_journal_syncing, &expected, true,
-            memory_order_relaxed, memory_order_relaxed)) {
-        return;
-    }
-
-    symptom_journal_record_t records[SYMPTOM_JOURNAL_MAX_SESSIONS];
-    size_t count = symptom_journal_pending_count();
-    if (count > SYMPTOM_JOURNAL_MAX_SESSIONS) {
-        count = SYMPTOM_JOURNAL_MAX_SESSIONS;
-    }
-    for (size_t i = 0; i < count; i++) {
-        if (symptom_journal_get_pending(i, &records[i]) != ESP_OK) {
-            count = i;
-            break;
-        }
-    }
-
-    for (size_t i = 0; i < count; i++) {
-        const symptom_journal_record_t *record = &records[i];
-        uint8_t header[15] = { JOURNAL_PACKET_VERSION, 1 };
-        write_uint32_le(header, 2, record->session_id);
-        for (unsigned int b = 0; b < 8; b++) {
-            header[6 + b] = (uint8_t)(record->timestamp_ms >> (8U * b));
-        }
-        header[14] = record->symptom_count;
-        int rc = notify_journal_packet(header, sizeof(header));
-
-        for (uint8_t symptom_index = 0;
-             rc == 0 && symptom_index < record->symptom_count;
-             symptom_index++) {
-            const char *text =
-                voice_command_text(record->symptom_ids[symptom_index]);
-            if (text == NULL || text[0] == '\0') {
-                rc = BLE_ATT_ERR_UNLIKELY;
-                break;
-            }
-
-            size_t text_length = strlen(text);
-            if (text_length > UINT8_MAX) {
-                rc = BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
-                break;
-            }
-
-            for (uint8_t offset = 0; rc == 0 && offset < text_length;) {
-                uint8_t packet[20] = { JOURNAL_PACKET_VERSION, 2 };
-                write_uint32_le(packet, 2, record->session_id);
-                packet[6] = symptom_index;
-                packet[7] = (uint8_t)text_length;
-                packet[8] = offset;
-                uint8_t chunk_length = text_length - offset;
-                if (chunk_length > 11) {
-                    chunk_length = 11;
-                }
-                memcpy(&packet[9], &text[offset], chunk_length);
-                rc = notify_journal_packet(packet, 9 + chunk_length);
-                offset += chunk_length;
-            }
-        }
-
-        if (rc == 0) {
-            uint8_t end[7] = { JOURNAL_PACKET_VERSION, 3 };
-            write_uint32_le(end, 2, record->session_id);
-            end[6] = record->symptom_count;
-            rc = notify_journal_packet(end, sizeof(end));
-        }
-
-        if (rc != 0) {
-            ESP_LOGW(TAG, "Journal sync paused for session %lu; rc=%d",
-                     (unsigned long)record->session_id, rc);
-            break;
-        }
-    }
-
-    atomic_store_explicit(&g_journal_syncing, false, memory_order_relaxed);
 }

@@ -1,0 +1,246 @@
+Command: /home/fsztt/.espressif/python_env/idf5.5_py3.14_env/bin/python /home/fsztt/esp-idf-v5.5.5/tools/idf_monitor.py -p /dev/ttyACM0 -b 115200 --toolchain-prefix xtensa-esp32s3-elf- --target esp32s3 --revision 0 /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/HealthSync.elf /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/bootloader/bootloader.elf -m '/home/fsztt/.espressif/python_env/idf5.5_py3.14_env/bin/python' '/home/fsztt/esp-idf-v5.5.5/tools/idf.py' '-p' '/dev/ttyACM0'
+[0;32mI (254) esp_image: segment 1: paddr=000e7460 vaddr=3fc9d700 sizeESP-ROM:esp32s3-20210327[0m
+Build:Mar 27 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x2b (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40381096
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x14f0
+load:0x403c8700,len:0xd24
+load:0x403cb700,len:0x2eec
+entry 0x403c8924
+[0;32mI (24) boot: ESP-IDF v5.5.5 2nd stage bootloader[0m
+[0;32mI (24) boot: compile time Dec 22 2026 14:09:26[0m
+[0;32mI (25) boot: Multicore bootloader[0m
+[0;32mI (25) boot: chip revision: v0.2[0m
+[0;32mI (28) boot: efuse block revision: v1.4[0m
+[0;32mI (31) boot.esp32s3: Boot SPI Speed : 80MHz[0m
+[0;32mI (35) boot.esp32s3: SPI Mode       : DIO[0m
+[0;32mI (39) boot.esp32s3: SPI Flash Size : 16MB[0m
+[0;32mI (43) boot: Enabling RNG early entropy source...[0m
+[0;32mI (47) boot: Partition Table:[0m
+[0;32mI (50) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (56) boot:  0 nvs              WiFi data        01 02 00009000 00006000[0m
+[0;32mI (63) boot:  1 phy_init         RF data          01 01 0000f000 00001000[0m
+[0;32mI (69) boot:  2 factory          factory app      00 00 00010000 00300000[0m
+[0;32mI (76) boot:  3 model            Unknown data     01 06 00310000 00400000[0m
+[0;32mI (82) boot: End of partition table[0m
+[0;32mI (85) esp_image: segment 0: paddr=00010020 vaddr=3c0f0020 size=d7438h (881720) map[0m
+[0;32mI (254) esp_image: segment 1: paddr=000e7460 vaddr=3fc9d700 size=07958h ( 31064) load[0m
+[0;32mI (261) esp_image: segment 2: paddr=000eedc0 vaddr=40374000 size=01258h (  4696) load[0m
+[0;32mI (262) esp_image: segment 3: paddr=000f0020 vaddr=42000020 size=e5b80h (940928) map[0m
+[0;32mI (437) esp_image: segment 4: paddr=001d5ba8 vaddr=40375258 size=183fch ( 99324) load[0m
+[0;32mI (459) esp_image: segment 5: paddr=001edfac vaddr=50000000 size=00020h (    32) load[0m
+[0;32mI (470) boot: Loaded app from partition at offset 0x10000[0m
+[0;32mI (471) boot: Disabling RNG early entropy source...[0m
+[0;32mI (481) octal_psram: vendor id    : 0x0d (AP)[0m
+[0;32mI (481) octal_psram: dev id       : 0x02 (generation 3)[0m
+[0;32mI (481) octal_psram: density      : 0x03 (64 Mbit)[0m
+[0;32mI (483) octal_psram: good-die     : 0x01 (Pass)[0m
+[0;32mI (487) octal_psram: Latency      : 0x01 (Fixed)[0m
+[0;32mI (492) octal_psram: VCC          : 0x01 (3V)[0m
+[0;32mI (496) octal_psram: SRF          : 0x01 (Fast Refresh)[0m
+[0;32mI (501) octal_psram: BurstType    : 0x01 (Hybrid Wrap)[0m
+[0;32mI (506) octal_psram: BurstLen     : 0x01 (32 Byte)[0m
+[0;32mI (510) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)[0m
+[0;32mI (515) octal_psram: DriveStrength: 0x00 (1/1)[0m
+[0;32mI (520) esp_psram: Found 8MB PSRAM device[0m
+[0;32mI (523) esp_psram: Speed: 40MHz[0m
+[0;32mI (526) cpu_start: Multicore app[0m
+[0;32mI (1260) esp_psram: SPI SRAM memory test OK[0m
+[0;32mI (1268) cpu_start: GPIO 44 and 43 are used as console UART I/O pins[0m
+[0;32mI (1269) cpu_start: Pro cpu start user code[0m
+[0;32mI (1269) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (1271) app_init: Application information:[0m
+[0;32mI (1275) app_init: Project name:     HealthSync[0m
+[0;32mI (1279) app_init: App version:      0.1.0[0m
+[0;32mI (1283) app_init: Compile time:     Dec 22 2026 15:09:28[0m
+[0;32mI (1288) app_init: ELF file SHA256:  8c177bf5d...[0m
+[0;32mI (1292) app_init: ESP-IDF:          v5.5.5[0m
+[0;32mI (1296) efuse_init: Min chip rev:     v0.0[0m
+[0;32mI (1300) efuse_init: Max chip rev:     v0.99 [0m
+[0;32mI (1304) efuse_init: Chip rev:         v0.2[0m
+[0;32mI (1308) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (1315) heap_init: At 3FCB8718 len 00030FF8 (195 KiB): RAM[0m
+[0;32mI (1320) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM[0m
+[0;32mI (1325) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM[0m
+[0;32mI (1330) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM[0m
+[0;32mI (1336) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator[0m
+[0;32mI (1343) spi_flash: detected chip: generic[0m
+[0;32mI (1346) spi_flash: flash io: dio[0m
+[0;32mI (1350) sleep_gpio: Configure to isolate all GPIO pins in sleep state[0m
+[0;32mI (1356) sleep_gpio: Enable automatic switching of GPIO sleep configuration[0m
+[0;32mI (1371) main_task: Started on CPU0[0m
+[0;32mI (1371) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations[0m
+[0;32mI (1381) main_task: Calling app_main()[0m
+[0;32mI (1381) MAIN_APP: Starting HealthSync Watch System...[0m
+[0;32mI (1401) MAIN_APP: Initializing BSP I2C bus...[0m
+[0;33mW (1401) i2c.master: Please check pull-up resistances whether be connected properly. Otherwise unexpected behavior would happen. For more detailed information, please read docs[0m
+[0;32mI (1411) BOARD_POWER: Power-cycling display and touch via TCA9554...[0m
+[0;32mI (1721) BOARD_POWER: Peripheral power reset complete.[0m
+[0;32mI (1821) SYS_RESET: GPIO0 BOOT button software reset initialized[0m
+[0;32mI (1821) SENSOR_HUB: MAX30205 I2C probe: ESP_OK[0m
+[0;32mI (1871) SENSOR_HUB: MAX30102 PPG driver initialized successfully[0m
+[0;32mI (1871) ESP32-S3-Touch-AMOLED-1.8: Initialize SPI bus[0m
+[0;32mI (1871) sh8601: LCD panel create success, version: 2.0.0[0m
+[0;32mI (2101) CST816S: IC id: 183[0m
+[0;32mI (2221) ES8311: Work in Slave mode[0m
+[0;32mI (2221) SOS_MANAGER: SOS Manager initialized successfully.[0m
+[0;32mI (2281) UI_MANAGER: UI manager initialized[0m
+[0;33mW (2291) BATTERY_MONITOR: Could not set PWR shutdown hold time to 4 seconds[0m
+[0;32mI (2291) BLE_INIT: BT controller compile version [51d9dfd][0m
+[0;32mI (2291) BLE_INIT: Using main XTAL as clock source[0m
+[0;32mI (2291) BLE_INIT: Feature Config, ADV:1, BLE_50:1, DTM:1, SCAN:1, CCA:0, SMP:1, CONNECT:1[0m
+[0;32mI (2301) BLE_INIT: Bluetooth MAC: 28:84:85:8d:56:2a[0m
+[0;32mI (2301) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10[0m
+[0;32mI (2361) NimBLE: GAP procedure initiated: stop advertising.[0m
+
+[0;32mI (2361) SENSOR_HUB: Sensor task started on 50 Hz nominal periodic schedule[0m
+[0;32mI (2361) IMU_MONITOR: IMU Monitor task started. Logging QMI8658 data and Step Count...[0m
+[0;32mI (2361) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (2371) IMU_MONITOR: ACCEL [g]   -> X: +0.000 | Y: +0.000 | Z: +0.000[0m
+[0;32mI (2381) IMU_MONITOR: GYRO  [dps] -> X: +0.00 | Y: +0.00 | Z: +0.00[0m
+[0;32mI (2381) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (2391) MAIN_APP: HealthSync Watch initialization complete.[0m
+[0;32mI (2891) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (2891) IMU_MONITOR: ACCEL [g]   -> X: +0.167 | Y: -1.183 | Z: -0.334[0m
+[0;32mI (2891) IMU_MONITOR: GYRO  [dps] -> X: -20.46 | Y: +40.43 | Z: +182.46[0m
+[0;32mI (2891) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (3401) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (3401) IMU_MONITOR: ACCEL [g]   -> X: +0.161 | Y: -1.468 | Z: -0.104[0m
+[0;32mI (3401) IMU_MONITOR: GYRO  [dps] -> X: -9.08 | Y: -75.91 | Z: -298.86[0m
+[0;32mI (3401) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (3911) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (3911) IMU_MONITOR: ACCEL [g]   -> X: +0.069 | Y: -1.328 | Z: -0.295[0m
+[0;32mI (3911) IMU_MONITOR: GYRO  [dps] -> X: -15.49 | Y: +40.84 | Z: +215.14[0m
+[0;32mI (3911) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (4421) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (4421) IMU_MONITOR: ACCEL [g]   -> X: +0.149 | Y: -1.381 | Z: -0.048[0m
+[0;32mI (4421) IMU_MONITOR: GYRO  [dps] -> X: -33.99 | Y: -58.85 | Z: -240.42[0m
+[0;32mI (4421) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (4931) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (4931) IMU_MONITOR: ACCEL [g]   -> X: +0.057 | Y: -1.209 | Z: -0.221[0m
+[0;32mI (4931) IMU_MONITOR: GYRO  [dps] -> X: -1.02 | Y: +91.40 | Z: +236.02[0m
+[0;32mI (4931) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (5441) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (5441) IMU_MONITOR: ACCEL [g]   -> X: +0.099 | Y: -1.571 | Z: -0.133[0m
+[0;32mI (5441) IMU_MONITOR: GYRO  [dps] -> X: -26.80 | Y: -171.01 | Z: -280.45[0m
+[0;32mI (5441) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (5951) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (5951) IMU_MONITOR: ACCEL [g]   -> X: +0.002 | Y: -1.341 | Z: -0.165[0m
+[0;32mI (5951) IMU_MONITOR: GYRO  [dps] -> X: +8.76 | Y: +214.68 | Z: +337.30[0m
+[0;32mI (5951) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (6461) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (6461) IMU_MONITOR: ACCEL [g]   -> X: +0.201 | Y: -1.307 | Z: -0.023[0m
+[0;32mI (6461) IMU_MONITOR: GYRO  [dps] -> X: +46.45 | Y: -97.88 | Z: -213.17[0m
+[0;32mI (6461) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (6971) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (6971) IMU_MONITOR: ACCEL [g]   -> X: -0.119 | Y: -1.189 | Z: -0.212[0m
+[0;32mI (6971) IMU_MONITOR: GYRO  [dps] -> X: -20.02 | Y: -319.82 | Z: +339.30[0m
+[0;32mI (6971) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (7481) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (7481) IMU_MONITOR: ACCEL [g]   -> X: +0.222 | Y: -0.947 | Z: -0.161[0m
+[0;32mI (7481) IMU_MONITOR: GYRO  [dps] -> X: +66.14 | Y: -16.82 | Z: -121.73[0m
+[0;32mI (7481) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (7991) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (7991) IMU_MONITOR: ACCEL [g]   -> X: -0.187 | Y: -0.677 | Z: -0.442[0m
+[0;32mI (7991) IMU_MONITOR: GYRO  [dps] -> X: +56.20 | Y: +24.52 | Z: +39.36[0m
+[0;32mI (7991) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (8501) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (8501) IMU_MONITOR: ACCEL [g]   -> X: +0.433 | Y: -0.519 | Z: -0.691[0m
+[0;32mI (8501) IMU_MONITOR: GYRO  [dps] -> X: -127.55 | Y: +185.09 | Z: -35.26[0m
+[0;32mI (8501) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (9011) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (9011) IMU_MONITOR: ACCEL [g]   -> X: +0.513 | Y: -0.109 | Z: -0.820[0m
+[0;32mI (9011) IMU_MONITOR: GYRO  [dps] -> X: +38.95 | Y: -46.79 | Z: -26.14[0m
+[0;32mI (9011) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (9521) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (9521) IMU_MONITOR: ACCEL [g]   -> X: +0.129 | Y: +0.258 | Z: -1.019[0m
+[0;32mI (9521) IMU_MONITOR: GYRO  [dps] -> X: -109.21 | Y: -57.72 | Z: +14.02[0m
+[0;32mI (9521) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (10031) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (10031) IMU_MONITOR: ACCEL [g]   -> X: +0.124 | Y: +0.558 | Z: -0.804[0m
+[0;32mI (10031) IMU_MONITOR: GYRO  [dps] -> X: -80.71 | Y: +68.15 | Z: +56.71[0m
+[0;32mI (10031) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (10541) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (10541) IMU_MONITOR: ACCEL [g]   -> X: +0.179 | Y: +0.710 | Z: -0.630[0m
+[0;32mI (10541) IMU_MONITOR: GYRO  [dps] -> X: -46.55 | Y: +26.87 | Z: +32.30[0m
+[0;32mI (10541) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (11051) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (11051) IMU_MONITOR: ACCEL [g]   -> X: +0.382 | Y: +0.788 | Z: -0.519[0m
+[0;32mI (11051) IMU_MONITOR: GYRO  [dps] -> X: +67.86 | Y: +11.24 | Z: +131.77[0m
+[0;32mI (11051) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (11561) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (11561) IMU_MONITOR: ACCEL [g]   -> X: +0.237 | Y: +0.403 | Z: -0.542[0m
+[0;32mI (11561) IMU_MONITOR: GYRO  [dps] -> X: -9.36 | Y: -43.16 | Z: -125.73[0m
+[0;32mI (11561) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (12071) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (12071) IMU_MONITOR: ACCEL [g]   -> X: +0.318 | Y: +0.644 | Z: -0.720[0m
+[0;32mI (12071) IMU_MONITOR: GYRO  [dps] -> X: +47.89 | Y: +120.84 | Z: +422.99[0m
+[0;32mI (12071) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (12581) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (12581) IMU_MONITOR: ACCEL [g]   -> X: +0.068 | Y: +0.098 | Z: -0.630[0m
+[0;32mI (12581) IMU_MONITOR: GYRO  [dps] -> X: +72.95 | Y: -35.97 | Z: -181.17[0m
+[0;32mI (12581) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (13091) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (13091) IMU_MONITOR: ACCEL [g]   -> X: +0.440 | Y: +0.400 | Z: -0.755[0m
+[0;32mI (13091) IMU_MONITOR: GYRO  [dps] -> X: +13.23 | Y: +37.21 | Z: +279.24[0m
+[0;32mI (13091) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (13601) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (13601) IMU_MONITOR: ACCEL [g]   -> X: -0.096 | Y: +0.540 | Z: -0.828[0m
+[0;32mI (13601) IMU_MONITOR: GYRO  [dps] -> X: +155.48 | Y: -197.63 | Z: -376.36[0m
+[0;32mI (13601) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (14111) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (14111) IMU_MONITOR: ACCEL [g]   -> X: +0.143 | Y: +0.345 | Z: -0.955[0m
+[0;32mI (14111) IMU_MONITOR: GYRO  [dps] -> X: +43.95 | Y: +128.59 | Z: +373.80[0m
+[0;32mI (14111) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (14621) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (14621) IMU_MONITOR: ACCEL [g]   -> X: +0.565 | Y: +0.199 | Z: -0.548[0m
+[0;32mI (14621) IMU_MONITOR: GYRO  [dps] -> X: +28.73 | Y: +13.43 | Z: -107.01[0m
+[0;32mI (14621) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (15131) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (15131) IMU_MONITOR: ACCEL [g]   -> X: +0.793 | Y: +0.024 | Z: -0.675[0m
+[0;32mI (15131) IMU_MONITOR: GYRO  [dps] -> X: +109.20 | Y: -345.10 | Z: -18.01[0m
+[0;32mI (15131) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (15641) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (15641) IMU_MONITOR: ACCEL [g]   -> X: -0.503 | Y: -0.594 | Z: -0.668[0m
+[0;32mI (15641) IMU_MONITOR: GYRO  [dps] -> X: -38.80 | Y: -99.22 | Z: +4.27[0m
+[0;32mI (15641) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (16151) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (16151) IMU_MONITOR: ACCEL [g]   -> X: -0.305 | Y: -0.476 | Z: -0.873[0m
+[0;32mI (16151) IMU_MONITOR: GYRO  [dps] -> X: +26.98 | Y: +114.12 | Z: +39.55[0m
+[0;32mI (16151) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (16661) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (16661) IMU_MONITOR: ACCEL [g]   -> X: -0.499 | Y: -0.213 | Z: -1.111[0m
+[0;32mI (16661) IMU_MONITOR: GYRO  [dps] -> X: +151.51 | Y: +183.77 | Z: +449.64[0m
+[0;32mI (16661) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (17101) ESP32-S3-Touch-AMOLED-1.8: Backlight off[0m
+[0;32mI (17171) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (17171) IMU_MONITOR: ACCEL [g]   -> X: -0.907 | Y: -0.472 | Z: -0.678[0m
+[0;32mI (17171) IMU_MONITOR: GYRO  [dps] -> X: -284.89 | Y: +143.77 | Z: +266.64[0m
+[0;32mI (17171) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (17361) SENSOR_HUB: MAX30102 PPG enabled[0m
+[0;32mI (17681) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (17681) IMU_MONITOR: ACCEL [g]   -> X: -3.056 | Y: -1.767 | Z: -1.162[0m
+[0;32mI (17681) IMU_MONITOR: GYRO  [dps] -> X: -92.64 | Y: +59.12 | Z: -94.42[0m
+[0;32mI (17681) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (18191) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (18191) IMU_MONITOR: ACCEL [g]   -> X: -0.037 | Y: +0.133 | Z: -0.575[0m
+[0;32mI (18191) IMU_MONITOR: GYRO  [dps] -> X: -44.46 | Y: -231.85 | Z: -388.08[0m
+[0;32mI (18191) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (18701) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (18701) IMU_MONITOR: ACCEL [g]   -> X: +1.654 | Y: +0.980 | Z: -1.652[0m
+[0;32mI (18701) IMU_MONITOR: GYRO  [dps] -> X: +141.95 | Y: -203.57 | Z: -292.95[0m
+[0;32mI (18701) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (19211) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (19211) IMU_MONITOR: ACCEL [g]   -> X: +0.302 | Y: +0.367 | Z: -1.190[0m
+[0;32mI (19211) IMU_MONITOR: GYRO  [dps] -> X: +117.86 | Y: -131.16 | Z: -339.17[0m
+[0;32mI (19211) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (19721) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (19721) IMU_MONITOR: ACCEL [g]   -> X: -0.107 | Y: -0.161 | Z: -0.997[0m
+[0;32mI (19721) IMU_MONITOR: GYRO  [dps] -> X: -0.83 | Y: +24.62 | Z: -15.26[0m
+[0;32mI (19721) IMU_MONITOR: --------------------------------------------------[0m
+[0;32mI (20231) IMU_MONITOR: STEPS TOTAL -> 0 steps[0m
+[0;32mI (20231) IMU_MONITOR: ACCEL [g]   -> X: -0.078 | Y: -0.088 | Z: -1.040[0m
+[0;32mI (20231) IMU_MONITOR: GYRO  [dps] -> X: -14.58 | Y: -0.69 | Z: -11.32[0m
+[0;32mI (20231) IMU_MONITOR: --------------------------------------------------[0m

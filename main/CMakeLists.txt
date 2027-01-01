@@ -7,9 +7,8 @@ idf_component_register(
         "rtc_pcf85063.c"
         "board_power.c"
         "sensor_hub.c"
-        "symptom_journal.c"
-        "voice_commands.c"
         "voice_input.c"
+        "voice_journal.c"
         "ui/ui_manager.c"
         "ui/ui_components.c"
         "ui/ui_apps.c"
@@ -35,6 +34,8 @@ idf_component_register(
         "ui"
     REQUIRES 
         nvs_flash
+        esp_hw_support
+        esp_timer
         esp_app_format
         driver
         esp_lcd

@@ -26,8 +26,6 @@ void ble_telemetry_stop(void);
 void ble_telemetry_notify_readings(const sensor_readings_t *readings);
 void ble_telemetry_notify_step_count(uint32_t step_count);
 void ble_telemetry_notify_sos_status(bool active);
-void ble_telemetry_notify_voice_text(const char *text);
-void ble_telemetry_sync_symptom_journal(void);
 
 #ifdef __cplusplus
 }

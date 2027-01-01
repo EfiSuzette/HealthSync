@@ -1,0 +1,510 @@
+Command: /home/fsztt/.espressif/python_env/idf5.5_py3.14_env/bin/python /home/fsztt/esp-idf-v5.5.5/tools/idf_monitor.py -p /dev/ttyACM0 -b 115200 --toolchain-prefix xtensa-esp32s3-elf- --target esp32s3 --revision 0 /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/HealthSync.elf /home/fsztt/ESP32-S3-Touch-AMOLED-1.8/firmware/healthsync/build/bootloader/bootloader.elf -m '/home/fsztt/.espressif/python_env/idf5.5_py3.14_env/bin/python' '/home/fsztt/esp-idf-v5.5.5/tools/idf.py' '-p' '/dev/ttyACM0'
+[0;32mI (254) esp_image: segment 1: paddr=000e7b10 vaddr=3fc9d700 sizeESP-ROM:esp32s3-20210327[0m
+Build:Mar 27 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x2b (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40381096
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x14f0
+load:0x403c8700,len:0xd24
+load:0x403cb700,len:0x2eec
+entry 0x403c8924
+[0;32mI (24) boot: ESP-IDF v5.5.5 2nd stage bootloader[0m
+[0;32mI (24) boot: compile time Dec 22 2026 14:09:26[0m
+[0;32mI (25) boot: Multicore bootloader[0m
+[0;32mI (25) boot: chip revision: v0.2[0m
+[0;32mI (28) boot: efuse block revision: v1.4[0m
+[0;32mI (31) boot.esp32s3: Boot SPI Speed : 80MHz[0m
+[0;32mI (35) boot.esp32s3: SPI Mode       : DIO[0m
+[0;32mI (39) boot.esp32s3: SPI Flash Size : 16MB[0m
+[0;32mI (43) boot: Enabling RNG early entropy source...[0m
+[0;32mI (47) boot: Partition Table:[0m
+[0;32mI (50) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (56) boot:  0 nvs              WiFi data        01 02 00009000 00006000[0m
+[0;32mI (63) boot:  1 phy_init         RF data          01 01 0000f000 00001000[0m
+[0;32mI (69) boot:  2 factory          factory app      00 00 00010000 00300000[0m
+[0;32mI (76) boot:  3 model            Unknown data     01 06 00310000 00400000[0m
+[0;32mI (82) boot: End of partition table[0m
+[0;32mI (85) esp_image: segment 0: paddr=00010020 vaddr=3c0f0020 size=d7ae8h (883432) map[0m
+[0;32mI (254) esp_image: segment 1: paddr=000e7b10 vaddr=3fc9d700 size=07958h ( 31064) load[0m
+[0;32mI (261) esp_image: segment 2: paddr=000ef470 vaddr=40374000 size=00ba8h (  2984) load[0m
+[0;32mI (262) esp_image: segment 3: paddr=000f0020 vaddr=42000020 size=e665ch (943708) map[0m
+[0;32mI (437) esp_image: segment 4: paddr=001d6684 vaddr=40374ba8 size=18aach (101036) load[0m
+[0;32mI (461) esp_image: segment 5: paddr=001ef138 vaddr=50000000 size=00020h (    32) load[0m
+[0;32mI (472) boot: Loaded app from partition at offset 0x10000[0m
+[0;32mI (472) boot: Disabling RNG early entropy source...[0m
+[0;32mI (482) octal_psram: vendor id    : 0x0d (AP)[0m
+[0;32mI (482) octal_psram: dev id       : 0x02 (generation 3)[0m
+[0;32mI (482) octal_psram: density      : 0x03 (64 Mbit)[0m
+[0;32mI (484) octal_psram: good-die     : 0x01 (Pass)[0m
+[0;32mI (489) octal_psram: Latency      : 0x01 (Fixed)[0m
+[0;32mI (493) octal_psram: VCC          : 0x01 (3V)[0m
+[0;32mI (497) octal_psram: SRF          : 0x01 (Fast Refresh)[0m
+[0;32mI (502) octal_psram: BurstType    : 0x01 (Hybrid Wrap)[0m
+[0;32mI (507) octal_psram: BurstLen     : 0x01 (32 Byte)[0m
+[0;32mI (511) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)[0m
+[0;32mI (517) octal_psram: DriveStrength: 0x00 (1/1)[0m
+[0;32mI (521) esp_psram: Found 8MB PSRAM device[0m
+[0;32mI (524) esp_psram: Speed: 40MHz[0m
+[0;32mI (527) cpu_start: Multicore app[0m
+[0;32mI (1261) esp_psram: SPI SRAM memory test OK[0m
+[0;32mI (1270) cpu_start: GPIO 44 and 43 are used as console UART I/O pins[0m
+[0;32mI (1270) cpu_start: Pro cpu start user code[0m
+[0;32mI (1270) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (1272) app_init: Application information:[0m
+[0;32mI (1276) app_init: Project name:     HealthSync[0m
+[0;32mI (1280) app_init: App version:      0.1.0[0m
+[0;32mI (1284) app_init: Compile time:     Dec 25 2026 20:19:18[0m
+[0;32mI (1289) app_init: ELF file SHA256:  3d099bebb...[0m
+[0;32mI (1294) app_init: ESP-IDF:          v5.5.5[0m
+[0;32mI (1298) efuse_init: Min chip rev:     v0.0[0m
+[0;32mI (1301) efuse_init: Max chip rev:     v0.99 [0m
+[0;32mI (1305) efuse_init: Chip rev:         v0.2[0m
+[0;32mI (1309) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (1316) heap_init: At 3FCB88E8 len 00030E28 (195 KiB): RAM[0m
+[0;32mI (1321) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM[0m
+[0;32mI (1326) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM[0m
+[0;32mI (1332) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM[0m
+[0;32mI (1337) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator[0m
+[0;32mI (1345) spi_flash: detected chip: generic[0m
+[0;32mI (1347) spi_flash: flash io: dio[0m
+[0;32mI (1351) sleep_gpio: Configure to isolate all GPIO pins in sleep state[0m
+[0;32mI (1357) sleep_gpio: Enable automatic switching of GPIO sleep configuration[0m
+[0;32mI (1372) main_task: Started on CPU0[0m
+[0;32mI (1372) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations[0m
+[0;32mI (1382) main_task: Calling app_main()[0m
+[0;32mI (1382) MAIN_APP: Starting HealthSync Watch System...[0m
+[0;32mI (1402) MAIN_APP: Initializing BSP I2C bus...[0m
+[0;33mW (1402) i2c.master: Please check pull-up resistances whether be connected properly. Otherwise unexpected behavior would happen. For more detailed information, please read docs[0m
+[0;32mI (1412) BOARD_POWER: Power-cycling display and touch via TCA9554...[0m
+[1;31mE (1422) BOARD_POWER: TCA9554 power-cycle transaction failed: ESP_ERR_INVALID_STATE[0m
+ESP_ERROR_CHECK failed: esp_err_t 0x103 (ESP_ERR_INVALID_STATE) at 0x4200a73a
+file: "./main/main.c" line 43
+func: app_main
+expression: power_cycle_peripherals(i2c_bus)
+
+abort() was called at PC 0x40383367 on core 0
+
+
+Backtrace: 0x403833a9:0x3fcbc050 0x40383371:0x3fcbc070 0x4038a812:0x3fcbc090 0x40383367:0x3fcbc100 0x4200a73a:0x3fcbc130 0x420e59ab:0x3fcbc1b0
+
+
+
+
+ELF file SHA256: 3d099bebb
+
+Rebooting...
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0xc (RTC_SW_CPU_RST),boot:0x2b (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4038351d
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x14f0
+load:0x403c8700,len:0xd24
+load:0x403cb700,len:0x2eec
+entry 0x403c8924
+[0;32mI (24) boot: ESP-IDF v5.5.5 2nd stage bootloader[0m
+[0;32mI (24) boot: compile time Dec 22 2026 14:09:26[0m
+[0;32mI (24) boot: Multicore bootloader[0m
+[0;32mI (25) boot: chip revision: v0.2[0m
+[0;32mI (27) boot: efuse block revision: v1.4[0m
+[0;32mI (31) boot.esp32s3: Boot SPI Speed : 80MHz[0m
+[0;32mI (35) boot.esp32s3: SPI Mode       : DIO[0m
+[0;32mI (38) boot.esp32s3: SPI Flash Size : 16MB[0m
+[0;32mI (42) boot: Enabling RNG early entropy source...[0m
+[0;32mI (47) boot: Partition Table:[0m
+[0;32mI (49) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (56) boot:  0 nvs              WiFi data        01 02 00009000 00006000[0m
+[0;32mI (62) boot:  1 phy_init         RF data          01 01 0000f000 00001000[0m
+[0;32mI (69) boot:  2 factory          factory app      00 00 00010000 00300000[0m
+[0;32mI (75) boot:  3 model            Unknown data     01 06 00310000 00400000[0m
+[0;32mI (82) boot: End of partition table[0m
+[0;32mI (85) esp_image: segment 0: paddr=00010020 vaddr=3c0f0020 size=d7ae8h (883432) map[0m
+[0;32mI (253) esp_image: segment 1: paddr=000e7b10 vaddr=3fc9d700 size=07958h ( 31064) load[0m
+[0;32mI (260) esp_image: segment 2: paddr=000ef470 vaddr=40374000 size=00ba8h (  2984) load[0m
+[0;32mI (262) esp_image: segment 3: paddr=000f0020 vaddr=42000020 size=e665ch (943708) map[0m
+[0;32mI (437) esp_image: segment 4: paddr=001d6684 vaddr=40374ba8 size=18aach (101036) load[0m
+[0;32mI (460) esp_image: segment 5: paddr=001ef138 vaddr=50000000 size=00020h (    32) load[0m
+[0;32mI (471) boot: Loaded app from partition at offset 0x10000[0m
+[0;32mI (471) boot: Disabling RNG early entropy source...[0m
+[0;32mI (482) octal_psram: vendor id    : 0x0d (AP)[0m
+[0;32mI (482) octal_psram: dev id       : 0x02 (generation 3)[0m
+[0;32mI (482) octal_psram: density      : 0x03 (64 Mbit)[0m
+[0;32mI (484) octal_psram: good-die     : 0x01 (Pass)[0m
+[0;32mI (488) octal_psram: Latency      : 0x01 (Fixed)[0m
+[0;32mI (492) octal_psram: VCC          : 0x01 (3V)[0m
+[0;32mI (497) octal_psram: SRF          : 0x01 (Fast Refresh)[0m
+[0;32mI (501) octal_psram: BurstType    : 0x01 (Hybrid Wrap)[0m
+[0;32mI (506) octal_psram: BurstLen     : 0x01 (32 Byte)[0m
+[0;32mI (511) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)[0m
+[0;32mI (516) octal_psram: DriveStrength: 0x00 (1/1)[0m
+[0;32mI (520) esp_psram: Found 8MB PSRAM device[0m
+[0;32mI (524) esp_psram: Speed: 40MHz[0m
+[0;32mI (527) cpu_start: Multicore app[0m
+[0;32mI (1261) esp_psram: SPI SRAM memory test OK[0m
+[0;32mI (1269) cpu_start: GPIO 44 and 43 are used as console UART I/O pins[0m
+[0;32mI (1270) cpu_start: Pro cpu start user code[0m
+[0;32mI (1270) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (1272) app_init: Application information:[0m
+[0;32mI (1275) app_init: Project name:     HealthSync[0m
+[0;32mI (1280) app_init: App version:      0.1.0[0m
+[0;32mI (1284) app_init: Compile time:     Dec 25 2026 20:19:18[0m
+[0;32mI (1289) app_init: ELF file SHA256:  3d099bebb...[0m
+[0;32mI (1293) app_init: ESP-IDF:          v5.5.5[0m
+[0;32mI (1297) efuse_init: Min chip rev:     v0.0[0m
+[0;32mI (1301) efuse_init: Max chip rev:     v0.99 [0m
+[0;32mI (1305) efuse_init: Chip rev:         v0.2[0m
+[0;32mI (1309) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (1315) heap_init: At 3FCB88E8 len 00030E28 (195 KiB): RAM[0m
+[0;32mI (1320) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM[0m
+[0;32mI (1326) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM[0m
+[0;32mI (1331) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM[0m
+[0;32mI (1337) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator[0m
+[0;32mI (1344) spi_flash: detected chip: generic[0m
+[0;32mI (1347) spi_flash: flash io: dio[0m
+[0;32mI (1350) sleep_gpio: Configure to isolate all GPIO pins in sleep state[0m
+[0;32mI (1356) sleep_gpio: Enable automatic switching of GPIO sleep configuration[0m
+[0;32mI (1372) main_task: Started on CPU0[0m
+[0;32mI (1372) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations[0m
+[0;32mI (1382) main_task: Calling app_main()[0m
+[0;32mI (1382) MAIN_APP: Starting HealthSync Watch System...[0m
+[0;32mI (1402) MAIN_APP: Initializing BSP I2C bus...[0m
+[0;33mW (1402) i2c.master: Please check pull-up resistances whether be connected properly. Otherwise unexpected behavior would happen. For more detailed information, please read docs[0m
+[0;32mI (1412) BOARD_POWER: Power-cycling display and touch via TCA9554...[0m
+[0;32mI (1722) BOARD_POWER: Peripheral power reset complete.[0m
+[0;32mI (1822) SYS_RESET: GPIO0 BOOT button software reset initialized[0m
+[0;32mI (1822) SENSOR_HUB: MAX30205 I2C probe: ESP_OK[0m
+[0;32mI (1872) SENSOR_HUB: MAX30102 PPG driver initialized successfully[0m
+[0;32mI (1872) ESP32-S3-Touch-AMOLED-1.8: Initialize SPI bus[0m
+[0;32mI (1872) sh8601: LCD panel create success, version: 2.0.0[0m
+[0;32mI (2102) CST816S: IC id: 183[0m
+[0;32mI (2222) ES8311: Work in Slave mode[0m
+[0;32mI (2222) SOS_MANAGER: SOS Manager initialized successfully.[0m
+[0;32mI (2272) UI_MANAGER: UI manager initialized[0m
+[0;32mI (2282) BLE_INIT: BT controller compile version [51d9dfd][0m
+[0;32mI (2282) BLE_INIT: Using main XTAL as clock source[0m
+[0;32mI (2282) BLE_INIT: Feature Config, ADV:1, BLE_50:1, DTM:1, SCAN:1, CCA:0, SMP:1, CONNECT:1[0m
+[0;32mI (2292) BLE_INIT: Bluetooth MAC: 28:84:85:8d:56:2a[0m
+[0;32mI (2292) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10[0m
+[0;32mI (2342) NimBLE: GAP procedure initiated: stop advertising.[0m
+
+[0;32mI (2342) SENSOR_HUB: Sensor task started on 50 Hz nominal periodic schedule[0m
+[0;32mI (2342) SENSOR_MONITOR: Waiting for valid PPG readings...[0m
+[0;32mI (2352) MAIN_APP: HealthSync Watch initialization complete.[0m
+[0;32mI (4922) ES8311: Work in Slave mode[0m
+[0;32mI (4932) MODEL_LOADER: The storage free size is 22720 KB[0m
+[0;32mI (4932) MODEL_LOADER: The partition size is 4096 KB[0m
+[0;32mI (4932) MODEL_LOADER: Successfully load srmodels[0m
+Build fst from commands.
+Quantized MultiNet6:rnnt_ctc_1.0, name:mn6_en, (May 25 2026 15:51:00)
+Quantized MultiNet6 search method: 2, time out:6.0 s
+Build fst from commands.
+[0;33mW (6512) AFE_CONFIG: wakenet model not found. please load wakenet model...[0m
+[0;32mI (6512) AFE: AFE Version: (1MIC_V251128)[0m
+[0;32mI (6512) AFE: Input PCM Config: total 1 channels(1 microphone, 0 playback), sample rate:16000[0m
+[0;32mI (6522) AFE: AFE Pipeline: [input] -> |VAD(WebRTC)| -> [output][0m
+[0;32mI (6522) AFE: AFE Version: (1MIC_V251128)[0m
+[0;32mI (6532) AFE: Input PCM Config: total 1 channels(1 microphone, 0 playback), sample rate:16000[0m
+[0;32mI (6542) AFE: AFE Pipeline: [input] -> |VAD(WebRTC)| -> [output][0m
+35 active speech commands:
+Command 1: HEADACHE
+Command 1: MY HEAD HURTS
+Command 2: FEVER
+Command 2: I FEEL FEVERISH
+Command 3: COUGH
+Command 4: NAUSEA
+Command 4: I FEEL LIKE THROWING UP
+Command 5: STOMACH ACHE
+Command 5: MY TUMMY HURTS
+Command 6: SORE THROAT
+Command 6: MY THROAT HURTS
+Command 7: DIZZY
+Command 7: I FEEL DIZZY
+Command 8: RUNNY NOSE
+Command 8: MY NOSE IS RUNNING
+Command 9: BLOCKED NOSE
+Command 10: SNEEZING
+Command 11: BODY ACHE
+Command 11: MY BODY HURTS
+Command 12: FATIGUE
+Command 12: I FEEL TIRED
+Command 13: VOMITING
+Command 13: I VOMITED
+Command 14: DIARRHOEA
+Command 15: CHEST PAIN
+Command 16: BACK PAIN
+Command 19: SHORTNESS OF BREATH
+Command 19: IT FEELS HARD TO BREATHE
+Command 20: LOSS OF APPETITE
+Command 21: BLOATING
+Command 22: MUSCLE PAIN
+Command 22: MY MUSCLES HURT
+Command 23: JOINT PAIN
+Command 24: PALPITATIONS
+Command 24: MY HEART IS RACING
+[0;32mI (6622) VOICE_INPUT: Ready for tap-to-talk symptom recognition (22 symptoms)[0m
+[0;32mI (9092) I2S_IF: Paired data: 0x3fcedab8, current mode: record, paired in_enable: 0, paired out_enable: 0[0m
+[0;32mI (9092) I2S_IF: STD: RX, data_bit: 16, slot_bit: 16, ws_width: 16, slot_mode: MONO, slot_mask: 0x1[0m
+[0;32mI (9092) I2S_IF: STD: RX, sample_rate_hz: 16000, mclk_multiple: 256, clk_src: 6[0m
+[0;32mI (9102) I2S_IF: STD: TX, data_bit: 16, slot_bit: 16, ws_width: 16, slot_mode: MONO, slot_mask: 0x1[0m
+[0;32mI (9112) I2S_IF: STD: TX, sample_rate_hz: 16000, mclk_multiple: 256, clk_src: 6[0m
+[0;32mI (9132) Adev_Codec: Open codec device OK[0m
+[0;32mI (9152) VOICE_INPUT: Tap-to-talk session started[0m
+[0;32mI (10212) VOICE_INPUT: Speech detected; command recognition started[0m
+[0;33mW (10362) VOICE_INPUT: MultiNet inference=42 ms, frame=32 ms, AFE free=94%[0m
+[0;33mW (10412) VOICE_INPUT: MultiNet inference=47 ms, frame=32 ms, AFE free=92%[0m
+[0;33mW (10462) VOICE_INPUT: MultiNet inference=46 ms, frame=32 ms, AFE free=92%[0m
+[0;33mW (10492) VOICE_INPUT: MultiNet inference=37 ms, frame=32 ms, AFE free=92%[0m
+[0;33mW (10552) VOICE_INPUT: MultiNet inference=51 ms, frame=32 ms, AFE free=90%[0m
+[0;33mW (10602) VOICE_INPUT: MultiNet inference=50 ms, frame=32 ms, AFE free=88%[0m
+[0;33mW (10652) VOICE_INPUT: MultiNet inference=52 ms, frame=32 ms, AFE free=88%[0m
+[0;33mW (10722) VOICE_INPUT: MultiNet inference=34 ms, frame=32 ms, AFE free=88%[0m
+[0;33mW (10772) VOICE_INPUT: MultiNet inference=46 ms, frame=32 ms, AFE free=86%[0m
+[0;33mW (10822) VOICE_INPUT: MultiNet inference=46 ms, frame=32 ms, AFE free=84%[0m
+[0;33mW (10862) VOICE_INPUT: MultiNet inference=44 ms, frame=32 ms, AFE free=84%[0m
+[0;33mW (10912) VOICE_INPUT: MultiNet inference=47 ms, frame=32 ms, AFE free=84%[0m
+[0;33mW (10952) VOICE_INPUT: MultiNet inference=38 ms, frame=32 ms, AFE free=82%[0m
+[0;33mW (11012) VOICE_INPUT: MultiNet inference=54 ms, frame=32 ms, AFE free=82%[0m
+[0;33mW (11062) VOICE_INPUT: MultiNet inference=52 ms, frame=32 ms, AFE free=80%[0m
+[0;33mW (11112) VOICE_INPUT: MultiNet inference=49 ms, frame=32 ms, AFE free=80%[0m
+[0;33mW (11182) VOICE_INPUT: MultiNet inference=37 ms, frame=32 ms, AFE free=78%[0m
+[0;33mW (11222) VOICE_INPUT: MultiNet inference=43 ms, frame=32 ms, AFE free=78%[0m
+[0;33mW (11272) VOICE_INPUT: MultiNet inference=47 ms, frame=32 ms, AFE free=76%[0m
+[0;33mW (11322) VOICE_INPUT: MultiNet inference=42 ms, frame=32 ms, AFE free=76%[0m
+[0;33mW (11372) VOICE_INPUT: MultiNet inference=48 ms, frame=32 ms, AFE free=76%[0m
+[0;33mW (11412) VOICE_INPUT: MultiNet inference=38 ms, frame=32 ms, AFE free=74%[0m
+[0;33mW (11462) VOICE_INPUT: MultiNet inference=52 ms, frame=32 ms, AFE free=74%[0m
+[0;33mW (11522) VOICE_INPUT: MultiNet inference=53 ms, frame=32 ms, AFE free=72%[0m
+[0;33mW (11572) VOICE_INPUT: MultiNet inference=51 ms, frame=32 ms, AFE free=70%[0m
+[0;33mW (11632) VOICE_INPUT: MultiNet inference=34 ms, frame=32 ms, AFE free=70%[0m
+[0;33mW (11692) VOICE_INPUT: MultiNet inference=50 ms, frame=32 ms, AFE free=70%[0m
+[0;33mW (11732) VOICE_INPUT: MultiNet inference=44 ms, frame=32 ms, AFE free=68%[0m
+[0;33mW (11782) VOICE_INPUT: MultiNet inference=48 ms, frame=32 ms, AFE free=66%[0m
+[0;33mW (11832) VOICE_INPUT: MultiNet inference=43 ms, frame=32 ms, AFE free=66%[0m
+[0;33mW (11902) VOICE_INPUT: MultiNet inference=67 ms, frame=32 ms, AFE free=66%[0m
+[0;32mI (11902) VOICE_INPUT: MultiNet top candidate: id=6 probability=0.197[0m
+[0;32mI (11902) VOICE_INPUT: Recognized command: sore throat[0m
+[0;32mI (11922) VOICE_INPUT: Session ended; max inference=67 ms, feed drops=0, AFE min free=66%[0m
+[1;31mE (16882) i2s_common: i2s_channel_disable(1262): the channel has not been enabled yet[0m
+[0;32mI (16882) I2S_IF: Paired data: 0x3fcedab8, current mode: record, paired in_enable: 0, paired out_enable: 0[0m
+[0;32mI (16892) I2S_IF: STD: RX, data_bit: 16, slot_bit: 16, ws_width: 16, slot_mode: MONO, slot_mask: 0x1[0m
+[0;32mI (16892) I2S_IF: STD: RX, sample_rate_hz: 16000, mclk_multiple: 256, clk_src: 6[0m
+[0;32mI (16902) I2S_IF: STD: TX, data_bit: 16, slot_bit: 16, ws_width: 16, slot_mode: MONO, slot_mask: 0x1[0m
+[0;32mI (16912) I2S_IF: STD: TX, sample_rate_hz: 16000, mclk_multiple: 256, clk_src: 6[0m
+[0;32mI (16932) Adev_Codec: Open codec device OK[0m
+[0;32mI (16952) VOICE_INPUT: Tap-to-talk session started[0m
+[0;32mI (17052) VOICE_INPUT: Speech detected; command recognition started[0m
+[0;33mW (17292) VOICE_INPUT: MultiNet inference=35 ms, frame=32 ms, AFE free=100%[0m
+[0;33mW (17342) VOICE_INPUT: MultiNet inference=46 ms, frame=32 ms, AFE free=98%[0m
+[0;33mW (17392) VOICE_INPUT: MultiNet inference=47 ms, frame=32 ms, AFE free=98%[0m
+[0;33mW (17432) VOICE_INPUT: MultiNet inference=43 ms, frame=32 ms, AFE free=96%[0m
+[0;33mW (17482) VOICE_INPUT: MultiNet inference=47 ms, frame=32 ms, AFE free=96%[0m
+[0;33mW (17522) VOICE_INPUT: MultiNet inference=36 ms, frame=32 ms, AFE free=96%[0m
+[0;33mW (17582) VOICE_INPUT: MultiNet inference=53 ms, frame=32 ms, AFE free=94%[0m
+[0;33mW (17632) VOICE_INPUT: MultiNet inference=52 ms, frame=32 ms, AFE free=92%[0m
+[0;33mW (17672) VOICE_INPUT: MultiNet inference=38 ms, frame=32 ms, AFE free=92%[0m
+[0;33mW (17732) VOICE_INPUT: MultiNet inference=38 ms, frame=32 ms, AFE free=92%[0m
+[0;33mW (17782) VOICE_INPUT: MultiNet inference=47 ms, frame=32 ms, AFE free=92%[0m
+[0;33mW (17822) VOICE_INPUT: MultiNet inference=43 ms, frame=32 ms, AFE free=90%[0m
+[0;33mW (17872) VOICE_INPUT: MultiNet inference=47 ms, frame=32 ms, AFE free=90%[0m
+[0;33mW (17912) VOICE_INPUT: MultiNet inference=43 ms, frame=32 ms, AFE free=88%[0m
+[0;33mW (18072) VOICE_INPUT: MultiNet inference=34 ms, frame=32 ms, AFE free=90%[0m
+[0;33mW (18122) VOICE_INPUT: MultiNet inference=47 ms, frame=32 ms, AFE free=90%[0m
+[0;33mW (18162) VOICE_INPUT: MultiNet inference=45 ms, frame=32 ms, AFE free=88%[0m
+[0;33mW (18212) VOICE_INPUT: MultiNet inference=44 ms, frame=32 ms, AFE free=88%[0m
+[0;33mW (18262) VOICE_INPUT: MultiNet inference=47 ms, frame=32 ms, AFE free=88%[0m
+[0;33mW (18392) VOICE_INPUT: MultiNet inference=53 ms, frame=32 ms, AFE free=88%[0m
+[0;33mW (18452) VOICE_INPUT: MultiNet inference=34 ms, frame=32 ms, AFE free=86%[0m
+[0;33mW (18502) VOICE_INPUT: MultiNet inference=47 ms, frame=32 ms, AFE free=86%[0m
+[0;33mW (18552) VOICE_INPUT: MultiNet inference=43 ms, frame=32 ms, AFE free=86%[0m
+[0;33mW (18592) VOICE_INPUT: MultiNet inference=46 ms, frame=32 ms, AFE free=84%[0m
+[0;33mW (18642) VOICE_INPUT: MultiNet inference=44 ms, frame=32 ms, AFE free=84%[0m
+[0;33mW (18692) VOICE_INPUT: MultiNet inference=43 ms, frame=32 ms, AFE free=82%[0m
+[0;33mW (18742) VOICE_INPUT: MultiNet inference=53 ms, frame=32 ms, AFE free=82%[0m
+[0;33mW (18802) VOICE_INPUT: MultiNet inference=51 ms, frame=32 ms, AFE free=80%[0m
+[0;33mW (18852) VOICE_INPUT: MultiNet inference=49 ms, frame=32 ms, AFE free=78%[0m
+[0;33mW (18912) VOICE_INPUT: MultiNet inference=34 ms, frame=32 ms, AFE free=78%[0m
+[0;33mW (18962) VOICE_INPUT: MultiNet inference=45 ms, frame=32 ms, AFE free=78%[0m
+[0;33mW (19012) VOICE_INPUT: MultiNet inference=45 ms, frame=32 ms, AFE free=76%[0m
+[0;33mW (19052) VOICE_INPUT: MultiNet inference=44 ms, frame=32 ms, AFE free=76%[0m
+[0;33mW (19102) VOICE_INPUT: MultiNet inference=48 ms, frame=32 ms, AFE free=74%[0m
+[0;33mW (19142) VOICE_INPUT: MultiNet inference=38 ms, frame=32 ms, AFE free=74%[0m
+[0;33mW (19202) VOICE_INPUT: MultiNet inference=53 ms, frame=32 ms, AFE free=74%[0m
+[0;33mW (19252) VOICE_INPUT: MultiNet inference=52 ms, frame=32 ms, AFE free=72%[0m
+[0;33mW (19302) VOICE_INPUT: MultiNet inference=50 ms, frame=32 ms, AFE free=70%[0m
+[0;33mW (19372) VOICE_INPUT: MultiNet inference=34 ms, frame=32 ms, AFE free=68%[0m
+[0;33mW (19412) VOICE_INPUT: MultiNet inference=44 ms, frame=32 ms, AFE free=70%[0m
+[0;33mW (19462) VOICE_INPUT: MultiNet inference=48 ms, frame=32 ms, AFE free=68%[0m
+[0;33mW (19512) VOICE_INPUT: MultiNet inference=44 ms, frame=32 ms, AFE free=68%[0m
+[0;33mW (19562) VOICE_INPUT: MultiNet inference=46 ms, frame=32 ms, AFE free=66%[0m
+[0;33mW (19622) VOICE_INPUT: MultiNet inference=65 ms, frame=32 ms, AFE free=64%[0m
+[0;32mI (19632) VOICE_INPUT: MultiNet top candidate: id=6 probability=0.236[0m
+[0;32mI (19632) VOICE_INPUT: Recognized command: sore throat[0m
+[0;32mI (19662) VOICE_INPUT: Session ended; max inference=65 ms, feed drops=0, AFE min free=64%[0m
+[0;32mI (52042) AFE: exit[0m
+[0;32mI (67062) SENSOR_HUB: MAX30102 PPG enabled[0m
+[0;32mI (67092) SENSOR_MONITOR: PPG detected. Starting raw CSV logging.[0m
+PPG_RAW,elapsed_ms,red,ir,heart_rate_bpm,heart_rate_valid,spo2_percent,spo2_valid,spo2_reason,red_dc,ir_dc,red_acdc_ppm,ir_acdc_ppm,ratio_x10000,median_ratio_x10000,hr_window_bpm_x10,hr_peak_count,hr_interval_count,hr_consistent_interval_count,hr_median_interval_samples_x10,hr_i0,hr_i1,hr_i2,hr_i3,hr_i4,hr_i5,hr_i6,hr_i7,hr_i8,hr_i9
+PPG_RAW,0,73461,73457,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,1020,96131,158311,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+[0;32mI (68602) ESP32-S3-Touch-AMOLED-1.8: Backlight off[0m
+[1;31mE (69002) lcd_panel.io.i2c: panel_io_i2c_rx_buffer(149): i2c transaction failed[0m
+[1;31mE (69002) CST816S: esp_lcd_touch_cst816s_read_data(117): I2C read failed[0m
+PPG_RAW,2040,96008,158206,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,3060,95956,158210,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,4080,95911,158165,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,5080,95891,158203,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,6080,95858,158191,0,0,0,0,7,95869,157499,21112,45300,4660,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,7099,95831,158127,0,0,0,0,7,95949,158212,261,283,9217,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,8119,95831,158139,0,0,0,0,7,95902,158185,167,298,5593,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,9140,95826,158172,0,0,0,0,7,95871,158165,165,332,4979,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,10140,96525,158868,0,0,98,1,1,95849,158154,190,320,5931,5593,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,11140,96519,159005,0,0,98,1,5,95906,158205,1813,1187,15269,5593,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,12159,96332,158713,0,0,0,0,6,96038,158356,1972,1417,13918,5593,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,13180,96187,158383,0,0,0,0,6,96149,158492,1957,1344,14562,5593,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,14200,96251,158464,0,0,0,0,6,96228,158567,2485,1912,12996,5593,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+[0;32mI (82082) SENSOR_HUB: MAX30102 PPG shutdown[0m
+[0;32mI (97062) SENSOR_HUB: MAX30102 PPG enabled[0m
+PPG_RAW,30000,57092,57067,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,31020,96296,157976,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,32020,96280,158036,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,33020,96231,157987,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,34039,96204,157906,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,35039,96151,157746,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+[0;32mI (102652) ESP32-S3-Touch-AMOLED-1.8: Backlight off[0m
+[1;31mE (103002) lcd_panel.io.i2c: panel_io_i2c_rx_buffer(149): i2c transaction failed[0m
+[1;31mE (103002) CST816S: esp_lcd_touch_cst816s_read_data(117): I2C read failed[0m
+PPG_RAW,36040,96170,157840,0,0,0,0,7,96039,156995,25966,54390,4774,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,37060,96173,157848,0,0,0,0,7,96217,157905,260,437,5943,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,38080,96166,157877,0,0,0,0,7,96194,157871,290,503,5768,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,39099,96170,157920,0,0,0,0,7,96176,157837,219,404,5424,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,40099,96215,157962,0,0,98,1,1,96167,157828,189,333,5668,5668,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,41119,96991,160026,0,0,98,1,1,96174,157865,260,385,6750,5718,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,42119,97362,158973,0,0,97,1,1,96278,158068,2067,3030,6822,5768,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,43119,97134,159002,0,0,97,1,1,96507,158415,2627,3617,7262,5856,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,44119,97125,158997,0,0,97,1,1,96715,158651,2409,3837,6277,5943,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+[0;32mI (112082) SENSOR_HUB: MAX30102 PPG shutdown[0m
+[0;32mI (127062) SENSOR_HUB: MAX30102 PPG enabled[0m
+PPG_RAW,60000,96582,73473,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,61020,96489,158251,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,62020,96474,158233,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,63020,96434,158210,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,64020,96376,158008,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,65039,96314,157856,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,66039,96294,157827,0,0,0,0,5,96377,157430,15368,45369,3387,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,67039,96278,157840,0,0,0,0,7,96400,158068,150,272,5512,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,68059,96234,157742,0,0,0,0,7,96359,157982,159,324,4917,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,69059,96296,157805,0,0,0,0,7,96318,157897,182,353,5156,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,70080,96307,157959,0,0,0,0,7,96289,157836,234,311,7525,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,71080,96312,157973,0,0,98,1,1,96276,157820,249,356,7004,5512,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,72080,96238,157796,75,1,98,1,1,96276,157841,233,371,6282,5897,755,3,2,2,795,81,78,0,0,0,0,0,0,0,0
+PPG_RAW,73099,96293,157891,75,1,97,1,1,96273,157849,246,389,6318,6282,755,3,2,2,795,81,78,0,0,0,0,0,0,0,0
+PPG_RAW,74119,96589,158384,75,1,97,1,1,96280,157867,231,403,5727,6005,0,3,1,0,0,78,0,0,0,0,0,0,0,0,0
+[1;31mE (142002) lcd_panel.io.i2c: panel_io_i2c_rx_buffer(149): i2c transaction failed[0m
+[1;31mE (142002) CST816S: esp_lcd_touch_cst816s_read_data(117): I2C read failed[0m
+[0;32mI (142082) SENSOR_HUB: MAX30102 PPG shutdown[0m
+[0;32mI (156442) ESP32-S3-Touch-AMOLED-1.8: Backlight off[0m
+[0;32mI (157062) SENSOR_HUB: MAX30102 PPG enabled[0m
+PPG_RAW,90000,98376,73471,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,91020,97772,161421,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,92020,98411,160806,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,93039,98113,160531,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,94039,98313,160523,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,95059,98202,160993,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,96059,98016,161563,0,0,0,0,5,98032,160179,16246,46549,3490,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,97080,98538,159529,0,0,0,0,6,98123,160871,3417,2642,12933,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,98080,97891,159754,0,0,0,0,7,98138,160605,3489,3327,10489,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,99080,96478,159111,0,0,0,0,7,98117,160452,3388,3493,9697,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,100099,97425,160075,0,0,0,0,6,98059,160310,4048,3401,11903,0,0,4,1,0,0,139,0,0,0,0,0,0,0,0,0
+PPG_RAW,101099,96766,159493,0,0,0,0,7,97962,160228,3524,3556,9911,0,0,6,1,0,0,139,0,0,0,0,0,0,0,0,0
+PPG_RAW,102099,96787,159636,0,0,0,0,6,97786,160016,3657,2820,12969,0,0,6,1,0,0,139,0,0,0,0,0,0,0,0,0
+PPG_RAW,103119,97253,160165,0,0,0,0,6,97433,159883,3710,2722,13630,0,0,4,1,0,0,119,0,0,0,0,0,0,0,0,0
+PPG_RAW,104119,97384,160154,0,0,0,0,5,97146,159825,4392,2649,16581,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0
+[0;32mI (172082) SENSOR_HUB: MAX30102 PPG shutdown[0m
+[0;32mI (187062) SENSOR_HUB: MAX30102 PPG enabled[0m
+PPG_RAW,120000,96751,73445,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,121020,96634,159333,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,122039,96541,159105,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,123059,96478,158966,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,124060,96365,158639,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,125080,96241,158339,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,126099,96092,157850,0,0,0,0,5,96433,158250,15422,45862,3363,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,127099,96008,157630,0,0,0,0,7,96395,158717,263,493,5336,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,128119,95943,157526,0,0,0,0,7,96287,158417,226,436,5176,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,129119,95842,157319,0,0,0,0,7,96179,158125,233,450,5185,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,130119,95768,157264,0,0,0,0,7,96072,157845,251,613,4100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,131119,95687,157198,0,0,0,0,5,95970,157603,167,469,3566,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,132119,95585,157061,0,0,98,1,1,95885,157442,172,389,4419,5176,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,133119,95553,157064,0,0,98,1,1,95800,157316,187,295,6321,5180,0,3,1,0,0,84,0,0,0,0,0,0,0,0,0
+PPG_RAW,134119,95581,157247,0,0,98,1,1,95716,157212,203,316,6404,5185,0,2,1,0,0,84,0,0,0,0,0,0,0,0,0
+[0;32mI (202082) SENSOR_HUB: MAX30102 PPG shutdown[0m
+[0;32mI (217062) SENSOR_HUB: MAX30102 PPG enabled[0m
+PPG_RAW,150000,95654,73462,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,151020,95619,157399,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,152039,95572,157396,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,153059,95481,157293,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,154059,95467,157301,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,155080,95427,157218,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,156080,95372,157097,0,0,0,0,5,95467,156603,15066,45016,3347,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,157080,95374,157141,0,0,0,0,7,95487,157278,254,280,9096,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,158080,95404,157282,0,0,0,0,7,95440,157219,203,264,7704,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,159099,95360,157207,0,0,0,0,7,95415,157201,257,404,6348,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,160119,95319,157114,0,0,0,0,7,95400,157200,259,425,6088,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,161119,95367,157212,0,0,96,1,1,95375,157169,300,463,6488,6488,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,162140,95362,157192,0,0,96,1,1,95363,157166,313,471,6650,6569,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,163159,95341,157182,0,0,95,1,1,95362,157181,330,419,7876,6650,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,164159,95357,157231,0,0,95,1,1,95350,157169,301,392,7673,7162,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+[0;32mI (232082) SENSOR_HUB: MAX30102 PPG shutdown[0m
+[0;32mI (247062) SENSOR_HUB: MAX30102 PPG enabled[0m
+PPG_RAW,180000,95413,73502,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,181020,95267,157146,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,182020,95270,157143,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,183039,95288,157145,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,184039,95229,156983,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,185059,95234,156970,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,186059,95275,157050,0,0,0,0,5,95200,156380,14951,44987,3323,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,187060,95254,157023,0,0,0,0,7,95251,157054,268,413,6472,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,188080,95227,157002,0,0,0,0,7,95254,157041,287,458,6271,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,189080,95278,157160,0,0,0,0,7,95247,157017,274,345,7938,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,190099,95280,157194,0,0,0,0,7,95251,157032,263,316,8345,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,191099,95242,157150,0,0,94,1,1,95263,157078,219,314,6961,6961,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,192099,95230,157176,0,0,94,1,1,95257,157093,220,300,7347,7154,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,193099,95273,157219,0,0,94,1,1,95245,157102,252,321,7845,7347,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,194119,95209,157101,69,1,93,1,1,95248,157137,261,286,9109,7596,686,5,2,2,875,94,81,0,0,0,0,0,0,0,0
+[0;32mI (262082) SENSOR_HUB: MAX30102 PPG shutdown[0m
+[0;32mI (277062) SENSOR_HUB: MAX30102 PPG enabled[0m
+PPG_RAW,210000,98319,73441,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,211020,97924,161208,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,212020,97948,161150,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,213039,97980,161176,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+[0;32mI (280472) ESP32-S3-Touch-AMOLED-1.8: Backlight off[0m
+PPG_RAW,214039,97949,161075,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,215059,97938,161044,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,216060,97916,161006,0,0,0,0,5,97878,160386,15724,46276,3398,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,217080,97902,161073,0,0,0,0,7,97944,161114,271,280,9686,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,218080,97851,161042,0,0,0,0,7,97946,161102,203,278,7278,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,219099,97913,161123,0,0,0,0,7,97925,161086,276,282,9769,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,220119,97905,161186,0,0,0,0,7,97911,161077,246,287,8567,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,221119,97892,161092,0,0,84,1,1,97896,161085,287,307,9367,9367,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,222140,97900,161064,0,0,83,1,1,97887,161093,287,296,9700,9527,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,223140,97877,161068,72,1,84,1,1,97883,161090,204,292,6983,9367,723,5,2,2,830,80,86,0,0,0,0,0,0,0,0
+PPG_RAW,224140,97844,161066,72,1,84,1,1,97885,161095,200,284,7052,8967,719,5,2,2,835,86,81,0,0,0,0,0,0,0,0
+[0;32mI (292082) SENSOR_HUB: MAX30102 PPG shutdown[0m
+[0;32mI (307062) SENSOR_HUB: MAX30102 PPG enabled[0m
+PPG_RAW,240000,98758,73450,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,241020,98019,160399,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,242020,97620,160137,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,243039,97741,160165,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,244039,98372,161794,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,245059,97878,160349,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,246059,97753,160143,0,0,0,0,5,97973,159845,16083,45922,3502,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,247059,97642,160092,0,0,0,0,7,97916,160517,2446,3233,7566,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,248059,97607,159794,0,0,0,0,7,97894,160472,2510,3333,7531,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,249059,97665,159922,0,0,0,0,7,97867,160416,1505,2662,5655,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,250060,97728,160035,0,0,0,0,7,97752,160219,1171,1798,6514,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PPG_RAW,251080,97728,159970,0,0,0,0,6,97663,160004,726,616,11791,0,0,2,1,0,0,133,0,0,0,0,0,0,0,0,0
+PPG_RAW,252099,97893,160139,52,1,92,1,1,97651,159964,572,578,9891,7531,524,3,2,2,1145,133,96,0,0,0,0,0,0,0,0
+PPG_RAW,253119,97750,160119,52,1,92,1,6,97680,159955,412,351,11740,7531,524,4,2,2,1145,133,96,0,0,0,0,0,0,0,0
+PPG_RAW,254119,98396,160741,59,1,0,0,6,97730,160003,562,404,13925,7531,750,4,2,2,800,96,64,0,0,0,0,0,0,0,0
+[0;32mI (322082) SENSOR_HUB: MAX30102 PPG shutdown[0m

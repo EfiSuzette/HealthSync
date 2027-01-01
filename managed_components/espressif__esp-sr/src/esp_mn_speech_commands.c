@@ -44,8 +44,11 @@ esp_err_t esp_mn_commands_alloc(const esp_mn_iface_t *multinet, model_iface_data
 
 esp_err_t esp_mn_commands_free(void)
 {
-    esp_mn_commands_clear();
-    esp_mn_node_free(esp_mn_root);
+    // Cleanup can be requested after another owner already cleared the global list.
+    if (esp_mn_root != NULL) {
+        esp_mn_commands_clear();
+        esp_mn_node_free(esp_mn_root);
+    }
     esp_mn_root = NULL;
     esp_mn_model_handle = NULL;
     esp_mn_model_data = NULL;

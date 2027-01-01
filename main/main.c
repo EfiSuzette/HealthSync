@@ -10,6 +10,7 @@
 #include "sensor_hub.h"
 #include "ui_manager.h"
 #include "ble_telemetry.h"
+#include "voice_journal.h"
 
 #include "sensor_monitor.h"
 #include "imu_monitor.h"
@@ -35,6 +36,11 @@ void app_main(void)
         ret = nvs_flash_init();
     }
     ESP_ERROR_CHECK(ret);
+    esp_err_t journal_err = voice_journal_init();
+    if (journal_err != ESP_OK) {
+        ESP_LOGE(TAG, "Voice journal unavailable: %s",
+                 esp_err_to_name(journal_err));
+    }
 
     ESP_LOGI(TAG, "Initializing BSP I2C bus...");
     ESP_ERROR_CHECK(bsp_i2c_init());
