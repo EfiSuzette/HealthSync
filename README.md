@@ -20,11 +20,11 @@ flowchart LR
     IMU[Motion sensor] --> Steps[Step counter]
     IMU --> SOS[Fall detection and SOS]
     Mic[Microphone] --> Voice[ESP-SR recognition]
-    Voice --> UI[LVGL interface]
-    Hub --> UI
+    Voice --> VoiceUI[Voice Symptoms screen]
+    Hub --> UI[LVGL dashboard]
     Steps --> UI
     SOS --> UI
-    UI -->|Save entry| Journal[(NVS journal)]
+    VoiceUI -->|Save entry| Journal[(NVS journal)]
     Journal --> BLE[BLE service]
     Hub --> BLE
     Steps --> BLE
